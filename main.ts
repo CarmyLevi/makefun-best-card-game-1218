@@ -6,20 +6,24 @@
 // dibaca judge — memakai buildDossier dari vendor/makefun-game.ts (salinan kit,
 // tidak diubah).
 //
-// Senja Duel v4: duel kartu roh senja nusantara melawan 9 Penjaga Senja. 120
+// Senja Duel v5: duel kartu roh senja nusantara melawan 9 Penjaga Senja. 120
 // kartu bernama dalam 10 keluarga x 12 (Roh Api, Roh Air, Roh Bulan, Mantra,
 // Pusaka, Pusaka Langka, Medan, Roh Arsip, Roh Angin, Roh Tanah), kombo Rantai
-// Mantra + Gema Arsip, Terbang & Hembusan Angin, Akar Tanah, 11 jenis niat
-// Penjaga yang selalu terbaca, countdown Sisa Senja, draft Pusaka antar-duel
-// campaign (pilih 1 dari 3, kolam 30), mode Endless Senja / Daily Senja /
-// Ascension 0-III, fase senja berganti tiap giliran, Kitab Senja (codex 120
-// kartu + 20 sinergi berating + deck viewer), layar menang dan kalah dengan
-// verdict naratif khas tiap Penjaga, rincian skor per baris, dan replay log.
+// Mantra + Gema Arsip, Terbang & Hembusan Angin, Akar Tanah, badge mekanik
+// keluarga di meja, 11 jenis niat Penjaga yang selalu terbaca, countdown Sisa
+// Senja, draft Pusaka antar-duel campaign (pilih 1 dari 3, kolam 30), mode
+// Endless Senja / Daily Senja / Ascension 0-III, fase senja berganti tiap
+// giliran, Kitab Senja (Galeri 10 Keluarga + codex 120 kartu + 20 sinergi
+// berating + deck viewer), tangga 9 Penjaga di layar judul, layar menang dan
+// kalah dengan verdict naratif khas tiap Penjaga, rincian skor per baris, dan
+// replay log.
 //
 // Main lokal: `node serve.ts` lalu buka http://localhost:8080.
 // Screenshot resmi: ?shot=cover | title | codex | verdict | draft (lihat shots.json).
-// Cover v4: Raja Senja Ascension II, Rantai x4 + Gema Arsip, Sisa Senja 7/12
-// (komposisi sama dengan v3; panel kalah verdict kini berakhir KALAH).
+// Cover v5: Raja Senja Ascension II, Rantai x4 + Gema Arsip, Sisa Senja 7/12,
+// Skor 588 — meja pemain kini menampilkan Elang Senja (Angin, Terbang) dan
+// Pohon Senja (Tanah, Akar) dari state mesin asli; panel kalah verdict
+// berakhir KALAH Skor 795 (koherensi v4 dipertahankan persis).
 // Di luar grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 

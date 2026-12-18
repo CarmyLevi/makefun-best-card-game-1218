@@ -37,8 +37,10 @@ yang aktif sejak giliran 1 duel berikutnya. Tumbangkan Raja Senja untuk membuka
   medan garis horizon, arsip buku, angin pusaran miring, tanah gunung berlapis).
 - **Screenshot resmi** (`shots.json`): `1-cover` meja mid-game melawan Raja Senja
   Ascension II (Rantai x4 + Gema Arsip menyala, niat Gerhana terbaca, Sisa Senja 7/12,
-  skor 588, Medan + 2 Pusaka Langka aktif), `2-title` layar judul + panel mode
-  (Campaign/Endless/Daily/Ascension) + 9 Penjaga, `3-codex` Kitab Senja 120 kartu,
+  skor 588, Medan + 2 Pusaka Langka aktif, meja pemain menampilkan Elang Senja
+  ber-badge Terbang dan Pohon Senja ber-badge Akar), `2-title` layar judul + panel
+  mode (Campaign/Endless/Daily/Ascension) + tangga 9 Penjaga I–IX, `3-codex` Kitab
+  Senja dengan Galeri 10 Keluarga + 20 sinergi berating di pandangan pertama,
   `4-verdict` layar menang & kalah dengan rincian skor + replay log.
 - **120 kartu unik bernama** dalam 10 keluarga × 12, masing-masing dengan efek, tag
   sinergi, rating kekuatan, dan baris rasa di Kitab Senja; dek pemain 30 kartu
@@ -84,6 +86,19 @@ masing-masing dengan mekanik yang benar-benar terimplementasi di mesin duel),
 menaikkan sinergi 16 → **20** dan kolam draft 26 → **30**, dan memperbaiki panel
 kalah pada layar akhir duel: replay log panel kalah kini berakhir KALAH dengan
 log-nya sendiri. Cover Raja Senja Ascension II dipertahankan apa adanya.
+
+## Catatan v5
+
+v5 menutup kelemahan bukti v4 tanpa mengubah katalog (tetap **120 kartu / 10
+keluarga / 20 sinergi / 9 Penjaga**): meja cover kini menampilkan **Elang Senja
+(Roh Angin, badge Terbang)** dan **Pohon Senja (Roh Tanah, badge Akar 1)** di
+sisi pemain — state mesin asli yang deterministik, melawan Raja Senja
+Ascension II dengan Rantai x4, Sisa Senja 7/12, dan Skor 588 yang sama.
+Kitab Senja membuka dengan **Galeri 10 Keluarga** (nama + jumlah kartu + kata
+kunci mekanik tiap keluarga) bersama 20 sinergi berating, layar judul
+menampilkan **tangga 9 Penjaga I–IX**, dan slot meja kini ber-badge mekanik
+keluarga (Terbang/Akar/Gema/Gesit). Panel kalah verdict dipertahankan persis
+(berakhir KALAH Skor 795).
 
 ## Struktur source
 
