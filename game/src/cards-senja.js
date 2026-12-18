@@ -1,16 +1,19 @@
-// Senja Duel v2 — katalog kartu "Kitab Senja".
-// 84 kartu unik dalam 7 keluarga x 12: Roh Api, Roh Air, Roh Bulan, Mantra,
-// Pusaka, Pusaka Langka, Medan. Setiap kartu punya nama deskriptif, biaya Cahaya,
-// Serang/Nyawa atau efek terbaca, tag sinergi, rating kekuatan, dan baris rasa.
+// Senja Duel v3 — katalog kartu "Kitab Senja".
+// 96 kartu unik dalam 8 keluarga x 12: Roh Api, Roh Air, Roh Bulan, Mantra,
+// Pusaka, Pusaka Langka, Medan, dan keluarga baru Roh Arsip (gema mantra,
+// mantra dari buangan kembali ke tangan). Setiap kartu punya nama deskriptif,
+// biaya Cahaya, Serang/Nyawa atau efek terbaca, tag sinergi, rating kekuatan,
+// dan baris rasa. Mode Campaign/Endless/Daily/Ascension ada di modes-senja.js.
 
 export const FAMILIES = {
-  api:    { name: "Roh Api",       icon: "◆", color: "#ff7a3c", note: "Serang besar, nyawa tipis" },
-  air:    { name: "Roh Air",       icon: "●", color: "#39c2d7", note: "Tahan lama, menyembuhkan" },
-  bulan:  { name: "Roh Bulan",     icon: "☾", color: "#b8c7ff", note: "Kutuk, cermin, serangan balik" },
-  mantra: { name: "Mantra",        icon: "✦", color: "#c792ff", note: "Efek seketika, rantai kombo" },
-  pusaka: { name: "Pusaka",        icon: "▲", color: "#ffd166", note: "Bonus pasif sepanjang duel" },
-  langka: { name: "Pusaka Langka", icon: "★", color: "#ff9de2", note: "Pasif langka hasil draft antar-duel" },
-  medan:  { name: "Medan",         icon: "■", color: "#7ee08a", note: "Mengubah aturan meja" },
+  api:    { name: "Roh Api",       icon: "◆", color: "#ff7a3c", note: "Serang besar, nyawa tipis", shape: "api" },
+  air:    { name: "Roh Air",       icon: "●", color: "#39c2d7", note: "Tahan lama, menyembuhkan", shape: "air" },
+  bulan:  { name: "Roh Bulan",     icon: "☾", color: "#b8c7ff", note: "Kutuk, cermin, serangan balik", shape: "bulan" },
+  mantra: { name: "Mantra",        icon: "✦", color: "#c792ff", note: "Efek seketika, rantai kombo", shape: "mantra" },
+  pusaka: { name: "Pusaka",        icon: "▲", color: "#ffd166", note: "Bonus pasif sepanjang duel", shape: "pusaka" },
+  langka: { name: "Pusaka Langka", icon: "★", color: "#ff9de2", note: "Pasif langka hasil draft antar-duel", shape: "langka" },
+  medan:  { name: "Medan",         icon: "■", color: "#7ee08a", note: "Mengubah aturan meja", shape: "medan" },
+  arsip:  { name: "Roh Arsip",     icon: "❖", color: "#f2e3a1", note: "Gema mantra, arsip buangan hidup lagi", shape: "arsip" },
 };
 
 // kind: "roh" | "mantra" | "pusaka" | "medan". power: rating 1-5 untuk Kitab Senja.
@@ -112,21 +115,37 @@ export const CARDS = [
   { id: "medan-perpustakaan", name: "Perpustakaan Senja", family: "medan", kind: "medan", cost: 3, power: 4, tags: ["rantai"], text: "Medan: tiap Mantra menarik 1 kartu.", flavor: "Buku-bukunya terbuka sendiri.", field: { mantraDraw: 1 } },
   { id: "medan-benteng", name: "Benteng Senja", family: "medan", kind: "medan", cost: 2, power: 3, tags: [], text: "Medan: kedua pihak sembuh 1 tiap giliran.", flavor: "Benteng terakhir sebelum malam.", field: { healAllPerTurn: 1 } },
   { id: "medan-tahta", name: "Tahta Senja", family: "medan", kind: "medan", cost: 4, power: 5, tags: ["agung"], text: "Medan: roh Agung +3 Serang.", flavor: "Tahta ini menunggu raja terakhir.", field: { agungAtkAll: 3 } },
+
+  // ---- Roh Arsip (12) — keluarga baru v3: gema & arsip buangan ----
+  { id: "pustakawan-senja", name: "Pustakawan Senja", family: "arsip", kind: "roh", cost: 2, atk: 2, hp: 4, power: 4, tags: ["arsip"], text: "Saat dimainkan: Mantra buangan kembali ke tangan.", flavor: "Ia hafal letak semua halaman yang hilang.", onPlay: { returnMantra: 1 } },
+  { id: "penjaga-arsip", name: "Penjaga Arsip", family: "arsip", kind: "roh", cost: 3, atk: 3, hp: 5, power: 3, tags: ["arsip"], text: "Saat dimainkan: Perisai +3. Arsip menjaga yang menjaga.", flavor: "Rak-raknya lebih tebal dari benteng.", onPlay: { shieldSelf: 3 } },
+  { id: "gema-mantra", name: "Gema Mantra", family: "arsip", kind: "mantra", cost: 2, power: 4, tags: ["arsip", "rantai"], text: "Gema: ulangi damage Mantra terakhirmu (maks 6).", flavor: "Mantra yang baik selalu bergema dua kali.", spell: { echoLast: 6 } },
+  { id: "katalog-hidup", name: "Katalog Hidup", family: "arsip", kind: "roh", cost: 3, atk: 3, hp: 4, power: 4, tags: ["arsip", "rantai"], text: "Saat dimainkan: tarik 1 kartu. Bila buangan ≥3: tarik 1 lagi.", flavor: "Katalog ini menulis dirinya sendiri.", onPlay: { draw: 1, drawIfDiscard: { min: 3, draw: 1 } } },
+  { id: "salinan-senja", name: "Salinan Senja", family: "arsip", kind: "mantra", cost: 1, power: 3, tags: ["arsip"], text: "Mantra terakhir di buangan kembali ke tangan. Tarik 1 kartu.", flavor: "Salinan yang setia tidak pernah pudar.", spell: { returnMantraToHand: 1, draw: 1 } },
+  { id: "arsiparis-agung", name: "Arsiparis Agung", family: "arsip", kind: "roh", cost: 5, atk: 5, hp: 6, power: 5, tags: ["arsip", "agung"], text: "Roh Agung arsip. Gema Mantra terakhirmu.", flavor: "Ia menyimpan senja yang sudah lewat.", onPlay: { echoLast: 6 } },
+  { id: "rak-berbisik", name: "Rak Berbisik", family: "arsip", kind: "roh", cost: 2, atk: 2, hp: 3, power: 3, tags: ["arsip"], text: "Kombo: +2 Serang bila Mantra dimainkan giliran ini.", flavor: "Rak ini membisikkan mantra yang tepat.", combo: { ifMantraThisTurn: { atk: 2 } } },
+  { id: "indeks-purnama", name: "Indeks Purnama", family: "arsip", kind: "pusaka", cost: 3, power: 4, tags: ["arsip"], text: "Pasif: roh Arsip-mu +1 Serang, gema +1 damage.", flavor: "Indeksnya menunjuk ke kemenangan.", passive: { arsipAtk: 1, echoDamage: 1 } },
+  { id: "cap-arsip-raja", name: "Cap Arsip Raja", family: "arsip", kind: "pusaka", cost: 4, power: 5, tags: ["arsip", "agung"], text: "Pasif: roh Arsip +2 Serang. Mantra pertama -1 biaya.", flavor: "Cap raja membuka arsip terlarang.", passive: { arsipAtk: 2, firstMantraDiscount: 1 } },
+  { id: "medan-perpustakaan-agung", name: "Perpustakaan Agung", family: "arsip", kind: "medan", cost: 3, power: 5, tags: ["arsip"], text: "Medan: roh Arsip kedua pihak +1 Serang, gema +1.", flavor: "Perpustakaan ini sebesar kota senja.", field: { arsipAtkAll: 1, echoAll: 1 } },
+  { id: "naskah-hilang", name: "Naskah Hilang", family: "arsip", kind: "mantra", cost: 3, power: 4, tags: ["arsip", "rantai"], text: "Tarik 2 kartu. Gema: +2 damage bila buangan ≥3.", flavor: "Naskah hilang selalu ditemukan saat dibutuhkan.", spell: { draw: 2, echoIfDiscard: { min: 3, damage: 2 } } },
+  { id: "penulis-senja", name: "Penulis Senja", family: "arsip", kind: "roh", cost: 4, atk: 4, hp: 5, power: 4, tags: ["arsip"], text: "Saat dimainkan: sembuhkan 3, Mantra buangan kembali ke tangan.", flavor: "Ia menulis ulang akhir yang buruk.", onPlay: { healSelf: 3, returnMantra: 1 } },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 
-// Dek pemain: 30 kartu tetap (salinan terpilih dari katalog 84).
+// Dek pemain: 30 kartu tetap (salinan terpilih dari katalog 96, termasuk Arsip).
 export const PLAYER_DECK_IDS = [
   "bara-kecil", "bara-kecil", "kuda-api", "tari-bara", "burung-lahar", "naga-senja",
-  "tetes-embun", "tetes-embun", "penyu-senja", "lumba-senja", "dewi-danau", "buaya-muara",
+  "tetes-embun", "penyu-senja", "lumba-senja", "dewi-danau", "buaya-muara",
   "kunang-bulan", "kelelawar-senja", "serigala-purnama", "ratu-purnama",
-  "mantra-bara", "mantra-bara", "mantra-rantai", "mantra-badai", "mantra-sembuh", "mantra-tarik",
-  "mantra-perisai", "mantra-fajar", "mantra-senja-akhir", "keris-senja", "lentera-roh", "kalung-bulan",
-  "medan-senja-merah", "medan-purnama",
+  "pustakawan-senja", "rak-berbisik", "arsiparis-agung",
+  "mantra-bara", "mantra-rantai", "gema-mantra", "mantra-badai", "mantra-sembuh", "mantra-tarik",
+  "mantra-gerhana", "mantra-fajar", "mantra-senja-akhir", "keris-senja", "indeks-purnama",
+  "medan-gerhana",
 ];
 
-// Kolam draft Pusaka antar-duel campaign: pilih 1 dari 3 (24 pusaka bernama).
+// Kolam draft Pusaka antar-duel campaign: pilih 1 dari 3 (26 pusaka bernama:
+// 12 Pusaka + 12 Pusaka Langka + 2 Pusaka Arsip).
 export const DRAFT_POOL_IDS = CARDS.filter((c) => c.kind === "pusaka").map((c) => c.id);
 
 // Tiga pilihan draft deterministik untuk kemenangan atas Penjaga ke-i:
@@ -142,13 +161,13 @@ export function draftChoicesFor(guardianIndex, campaignSeed = 1218) {
 export const GUARDIANS = [
   { id: "penjaga-gerbang", name: "Penjaga Gerbang", title: "Penjaga I — Gerbang Senja", hp: 24, style: "Menyerang lurus, mudah dibaca.", deck: ["bara-kecil", "kuda-api", "mantra-bara", "tetes-embun", "penyu-senja", "mantra-perisai"], intents: ["serang", "panggil", "serang", "perisai"], verdictWin: "Gerbang terbuka. Penjaga Gerbang membungkuk: “Senja pertama memang untuk yang berani masuk.”", verdictLoss: "Gerbang tertutup lagi. “Kembali besok, Penduel — senja selalu datang lagi.”" },
   { id: "penjaga-danau", name: "Penjaga Danau", title: "Penjaga II — Danau Tenang", hp: 28, style: "Bertahan dan menyembuhkan.", deck: ["penyu-senja", "dewi-danau", "mantra-sembuh", "tetes-embun", "buaya-muara", "mantra-perisai"], intents: ["perisai", "panggil", "sembuh", "serang"], verdictWin: "Danau kembali tenang. Penjaga Danau tersenyum: “Air yang sabar akhirnya menang.”", verdictLoss: "Riak danau menelan langkahmu. “Jangan lawan arus sebelum kau membacanya.”" },
-  { id: "penjaga-pasar", name: "Penjaga Pasar Malam", title: "Penjaga III — Pasar Malam", hp: 30, style: "Rantai mantra dan kartu murah.", deck: ["mantra-bara", "mantra-rantai", "mantra-tarik", "tari-bara", "bara-kecil", "lentera-roh"], intents: ["mantra", "panggil", "mantra-rantai", "serang"], verdictWin: "Pasar malam bubar. Penjaga Pasar tertawa: “Kau menawar lebih keras dari mantraku.”", verdictLoss: "Lentera pasar padam satu-satu. “Di pasar ini, yang kehabisan kartu pulang duluan.”" },
+  { id: "penjaga-pasar", name: "Penjaga Pasar Malam", title: "Penjaga III — Pasar Malam", hp: 30, style: "Rantai mantra, kartu murah, menyimpan tenaga.", deck: ["mantra-bara", "mantra-rantai", "mantra-tarik", "tari-bara", "bara-kecil", "lentera-roh"], intents: ["mantra", "simpan", "mantra-rantai", "serang"], verdictWin: "Pasar malam bubar. Penjaga Pasar tertawa: “Kau menawar lebih keras dari mantraku.”", verdictLoss: "Lentera pasar padam satu-satu. “Di pasar ini, yang kehabisan kartu pulang duluan.”" },
   { id: "penjaga-bulan", name: "Penjaga Bulan", title: "Penjaga IV — Menara Bulan", hp: 32, style: "Kutuk dan cermin: menyerang balik.", deck: ["serigala-purnama", "ratu-purnama", "cermin-bulan", "mantra-cermin", "kelelawar-senja", "medan-purnama"], intents: ["kutuk", "panggil", "mantra", "gerhana"], verdictWin: "Bulan kembali utuh. Penjaga Bulan berbisik: “Cerminmu lebih jujur dari cerminku.”", verdictLoss: "Bulan tertutup awan. “Kau melawan bayangmu sendiri — dan kalah.”" },
   { id: "penjaga-gunung", name: "Penjaga Gunung", title: "Penjaga V — Puncak Gunung", hp: 34, style: "Roh agung besar, serangan berat.", deck: ["raksasa-abu", "raja-ombak", "naga-senja", "penyu-senja", "mantra-gerhana", "medan-gunung"], intents: ["panggil-besar", "serang-besar", "perisai", "serang-besar"], verdictWin: "Puncak takluk. Penjaga Gunung mengangguk: “Yang agung pun harus tunduk pada yang tepat.”", verdictLoss: "Angin puncak mendorongmu turun. “Bawa roh yang lebih besar — atau mantra yang lebih tepat.”" },
   { id: "penjaga-kawah", name: "Penjaga Kawah", title: "Penjaga VI — Kawah Membara", hp: 36, style: "Api tanpa henti, damage langsung.", deck: ["surya-tenggelam", "kawah-muda", "macan-bara", "mantra-senja-akhir", "burung-lahar", "medan-kawah"], intents: ["mantra-rantai", "serang", "panggil", "serang-besar"], verdictWin: "Kawah mendingin. Penjaga Kawah mengakui: “Apimu lebih sabar dari apiku.”", verdictLoss: "Lahar menutup jalan pulang. “Di kawah, bertahan saja tidak cukup.”" },
   { id: "penjaga-samudra", name: "Penjaga Samudra", title: "Penjaga VII — Muara Samudra", hp: 38, style: "Nyawa tebal, sembuh, perisai berlapis.", deck: ["samudra-senja", "raja-ombak", "karang-hidup", "mantra-sembuh", "putri-ombak", "medan-samudra"], intents: ["perisai", "sembuh", "panggil-besar", "serang"], verdictWin: "Samudra surut. Penjaga Samudra berkata: “Ombak terakhir akhirnya milikmu.”", verdictLoss: "Kau tenggelam di muara. “Sisa Senja habis sebelum ombakku habis — serang lebih cepat.”" },
   { id: "penjaga-gerhana", name: "Penjaga Gerhana", title: "Penjaga VIII — Langit Gerhana", hp: 42, style: "Gerhana dan kutuk: memburu roh terkuatmu.", deck: ["gerhana-kecil", "dukun-gerhana", "ratu-purnama", "mantra-gerhana", "mantra-purnama", "medan-gerhana"], intents: ["gerhana", "kutuk", "mantra-rantai", "panggil-besar"], verdictWin: "Gerhana berlalu. Penjaga Gerhana menunduk: “Kau menyembunyikan rajumu dengan sempurna.”", verdictLoss: "Matahari ditelan. “Roh terkuatmu adalah target pertamaku — selalu.”" },
-  { id: "raja-senja", name: "Raja Senja", title: "Penjaga IX — Raja Senja", hp: 46, style: "Semua gaya: rantai, agung, gerhana, kutuk.", deck: ["naga-senja", "raja-ombak", "ratu-purnama", "mantra-rantai", "mantra-gerhana", "mahkota-gerhana", "mantra-badai", "surya-tenggelam"], intents: ["mantra", "panggil-besar", "serang-besar", "gerhana", "kutuk", "mantra-rantai"], verdictWin: "Tahta senja berganti. Raja Senja menyerahkan mahkotanya: “Senja ini, dan semua senja berikutnya, milikmu.”", verdictLoss: "Raja Senja tetap bertahta. “Sembilan penjaga, sembilan pelajaran. Ulangi dari gerbang — dengan pusaka yang lebih baik.”" },
+  { id: "raja-senja", name: "Raja Senja", title: "Penjaga IX — Raja Senja", hp: 46, style: "Semua gaya: rantai, agung, gerhana, kutuk, simpan tenaga.", deck: ["naga-senja", "raja-ombak", "ratu-purnama", "mantra-rantai", "mantra-gerhana", "mahkota-gerhana", "mantra-badai", "surya-tenggelam"], intents: ["mantra", "panggil-besar", "simpan", "gerhana", "kutuk", "mantra-rantai"], verdictWin: "Tahta senja berganti. Raja Senja menyerahkan mahkotanya: “Senja ini, dan semua senja berikutnya, milikmu. Mode Endless Senja terbuka.”", verdictLoss: "Raja Senja tetap bertahta. “Sembilan penjaga, sembilan pelajaran. Ulangi dari gerbang — dengan pusaka yang lebih baik.”" },
 ];
 
 export const PHASES = [
@@ -162,7 +181,7 @@ export function phaseForTurn(turn) {
   return PHASES[(turn - 1) % PHASES.length];
 }
 
-// Dua belas sinergi bernama dengan rating kekuatan (1-5) untuk Kitab Senja.
+// Enam belas sinergi bernama dengan rating kekuatan (1-5) untuk Kitab Senja.
 export const SYNERGIES = [
   { name: "Rantai Api Emas", pair: "Mantra Rantai + mantra lain", rule: "Mantra ke-2+ satu giliran: +2 damage (fase Senja Emas +1 lagi).", rating: 5 },
   { name: "Tarian Bara", pair: "Penari Bara + Mantra apa pun", rule: "Penari Bara +2 Serang bila ada Mantra dimainkan giliran ini.", rating: 4 },
@@ -176,4 +195,8 @@ export const SYNERGIES = [
   { name: "Tahta Agung", pair: "Medan Tahta Senja + roh Agung", rule: "Roh Agung (Naga, Raja, Ratu, Surya) +3 Serang di Tahta Senja.", rating: 5 },
   { name: "Tinta Berantai", pair: "Tinta Mantra + Sabuk Rantai", rule: "Mantra +1 damage dan bonus rantai +1 — rantai x3 jadi ledakan.", rating: 5 },
   { name: "Draft Raja", pair: "Pusaka Langka hasil draft", rule: "Pusaka langka pilihan draft aktif sejak giliran 1 duel berikutnya.", rating: 5 },
+  { name: "Gema Senja Akhir", pair: "Mantra Senja Akhir + Gema Mantra", rule: "Gema mengulangi damage mantra terakhirmu — Senja Akhir 6 jadi 12 dalam dua giliran.", rating: 5 },
+  { name: "Arsip Hidup", pair: "Pustakawan Senja + buangan mantra", rule: "Mantra terakhir di buangan kembali ke tangan — rantai tidak pernah benar-benar habis.", rating: 4 },
+  { name: "Rak Rantai", pair: "Rak Berbisik + Mantra apa pun", rule: "Rak Berbisik +2 Serang bila ada Mantra dimainkan giliran ini.", rating: 3 },
+  { name: "Indeks Berantai", pair: "Indeks Purnama + Gema Mantra", rule: "Roh Arsip +1 Serang dan gema +1 damage — arsip yang menyerang balik.", rating: 4 },
 ];

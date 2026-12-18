@@ -1,20 +1,25 @@
-// Senja Duel v2 — pengikat utama: judul (9 Penjaga), meja duel, draft Pusaka
-// antar-duel campaign, Kitab Senja 84 kartu, akhir duel dengan verdict per rival.
+// Senja Duel v3 — pengikat utama: judul bermode (Campaign 9 Penjaga, Endless
+// Senja, Daily Senja seed harian, Ascension 0-III), meja duel, draft Pusaka
+// antar-duel, Kitab Senja 96 kartu, akhir duel dengan rincian skor + replay.
 // Keyboard: 1-8 mainkan kartu tangan · Enter akhiri giliran · C kitab · Esc judul.
 
 import { newDuel, playCard, attackWith, endTurn, cardOf } from "./duel-engine.js";
 import { GUARDIANS, draftChoicesFor } from "./cards-senja.js";
+import { dailySeedFor, dailyGuardianFor } from "./modes-senja.js";
 import { renderDuel, renderTitle, renderCodex, renderEnd, renderVerdictShowcase, renderDraft } from "./render-table.js";
 import { buildCoverState, buildVerdictState, buildDraftState, shotFromQuery } from "./shots.js";
 import { sfx } from "./sound-synth.js";
 
 const root = document.getElementById("app");
 const status = document.getElementById("status");
-const ui = { screen: "title", guardianIndex: 0, selectedUid: null, returnTo: "title" };
+// Tanggal Daily diambil sekali saat halaman dibuka; seed-nya deterministik
+// dari tanggal (modes-senja.js), bukan dari jam berjalan.
+const todayText = new Date().toISOString().slice(0, 10);
+const ui = { screen: "title", guardianIndex: 0, selectedUid: null, returnTo: "title", ascension: 0, dailyDate: todayText };
 let state = null;
 let seedCounter = 2218;
-// Campaign: pusaka hasil draft yang terbawa ke duel berikutnya.
-const campaign = { seed: 2218, ownedPusakaIds: [] };
+// Campaign: pusaka hasil draft + putaran Endless yang terbawa antar-duel.
+const campaign = { seed: 2218, ownedPusakaIds: [], endlessLoop: 0 };
 
 function announce(text) {
   if (status) status.textContent = text;
@@ -25,16 +30,35 @@ function showTitle() {
   ui.selectedUid = null;
   renderTitle(root, ui, {
     pickGuardian(i) { ui.guardianIndex = i; showTitle(); },
-    start() { campaign.ownedPusakaIds = []; startDuel(ui.guardianIndex, false); },
+    pickAscension(level) { ui.ascension = level; showTitle(); },
+    start() { campaign.ownedPusakaIds = []; campaign.endlessLoop = 0; startDuel(ui.guardianIndex, false); },
+    daily() { startDaily(); },
     quick() { startDuel(Math.floor(Math.random() * GUARDIANS.length), true); },
     codex() { ui.returnTo = "title"; showCodex(); },
   });
-  announce("Senja Duel — layar judul. Pilih Penjaga lalu Mulai Duel.");
+  announce("Senja Duel — layar judul. Pilih mode dan Penjaga lalu Mulai Duel.");
 }
 
 function startDuel(guardianIndex, quick) {
   seedCounter += 7;
-  state = newDuel({ guardianIndex, seed: seedCounter, quick, bonusPusakaIds: quick ? [] : campaign.ownedPusakaIds });
+  state = newDuel({
+    guardianIndex, seed: seedCounter, quick,
+    bonusPusakaIds: quick ? [] : campaign.ownedPusakaIds,
+    ascension: ui.ascension, endlessLoop: quick ? 0 : campaign.endlessLoop,
+  });
+  ui.screen = "duel";
+  ui.selectedUid = null;
+  sfx.deal();
+  showDuel();
+}
+
+// Daily Senja: seed + Penjaga tetap dari tanggal hari ini, Ascension pilihanmu.
+function startDaily() {
+  state = newDuel({
+    guardianIndex: dailyGuardianFor(ui.dailyDate, GUARDIANS.length),
+    seed: dailySeedFor(ui.dailyDate), quick: false,
+    bonusPusakaIds: [], ascension: ui.ascension, dailyDate: ui.dailyDate,
+  });
   ui.screen = "duel";
   ui.selectedUid = null;
   sfx.deal();
@@ -100,19 +124,25 @@ function showCodex() {
   renderCodex(root, {
     back() { if (ui.returnTo === "duel" && state) showDuel(); else if (ui.returnTo === "end" && state) showEnd(); else showTitle(); },
   });
-  announce("Kitab Senja — 84 kartu bernama, 12 sinergi berating, deck viewer 30 kartu.");
+  announce("Kitab Senja — 96 kartu bernama, 16 sinergi berating, deck viewer 30 kartu.");
 }
 
-// Draft antar-duel: setelah menang campaign, pilih 1 dari 3 Pusaka.
+// Draft antar-duel: setelah menang campaign, pilih 1 dari 3 Pusaka. Setelah
+// Raja Senja, draft membuka putaran Endless berikutnya dari Penjaga pertama.
 function showDraft() {
   ui.screen = "draft";
-  const choices = draftChoicesFor(state.guardianIndex, campaign.seed).filter((id) => !campaign.ownedPusakaIds.includes(id));
+  const choices = draftChoicesFor(state.guardianIndex + campaign.endlessLoop * 3, campaign.seed).filter((id) => !campaign.ownedPusakaIds.includes(id));
   const picks = choices.length >= 3 ? choices : draftChoicesFor(state.guardianIndex + 3, campaign.seed);
   renderDraft(root, { guardian: state.guardian, choices: picks, ownedIds: campaign.ownedPusakaIds }, {
     pick(id) {
       if (!campaign.ownedPusakaIds.includes(id)) campaign.ownedPusakaIds.push(id);
       sfx.win();
-      ui.guardianIndex = Math.min(GUARDIANS.length - 1, state.guardianIndex + 1);
+      if (state.guardianIndex >= GUARDIANS.length - 1) {
+        campaign.endlessLoop++;
+        ui.guardianIndex = 0;
+      } else {
+        ui.guardianIndex = state.guardianIndex + 1;
+      }
       startDuel(ui.guardianIndex, false);
     },
   });
@@ -125,6 +155,7 @@ function showEnd() {
   renderEnd(root, state, {
     rematch() { startDuel(state.guardianIndex, state.quick); },
     next() { showDraft(); },
+    endless() { showDraft(); },
     codex() { ui.returnTo = "end"; showCodex(); },
     title() { showTitle(); },
   });
@@ -149,6 +180,9 @@ if (shot === "cover") {
   state = buildCoverState();
   showDuel();
 } else if (shot === "title") {
+  ui.dailyDate = "2026-12-18";
+  ui.ascension = 2;
+  ui.guardianIndex = 8;
   showTitle();
 } else if (shot === "codex") {
   ui.returnTo = "title";

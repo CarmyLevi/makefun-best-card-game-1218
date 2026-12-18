@@ -1,6 +1,8 @@
-// Senja Duel v2 — mode shot deterministik untuk screenshot 1280x800.
+// Senja Duel v3 — mode shot deterministik untuk screenshot 1280x800.
 // ?shot=cover | title | codex | verdict | draft — keadaan dibangun tetap agar render identik.
-// Cover adalah prioritas final-heat: meja mid-game lengkap + Sisa Senja terbaca.
+// Cover adalah prioritas final-heat: satu frame membuktikan game lengkap —
+// meja 3 lawan 3, tujuh keluarga terlihat, Rantai x4 + Gema Arsip menyala,
+// Ascension II, skor berjalan, kondisi menang/kalah, Sisa Senja terbaca.
 
 import { newDuel, playCard } from "./duel-engine.js";
 import { draftChoicesFor } from "./cards-senja.js";
@@ -21,38 +23,45 @@ function forceHand(state, ids) {
 }
 
 export function buildCoverState() {
-  // Penjaga Gerhana (VIII): niat Rantai Mantra terbaca, pusaka draft langka aktif.
-  const state = newDuel({ guardianIndex: 7, seed: 2218, bonusPusakaIds: ["keris-purnama"] });
-  state.turn = 5; // Sisa Senja = 8 dari 12
+  // Raja Senja (IX) pada Ascension II Senja Membara (♥ 54): dua Pusaka Langka
+  // draft aktif, Rantai Mantra x4 + Gema Arsip baru saja menyala, niat Gerhana
+  // terbaca dengan umpan terpasang, Sisa Senja 7/12.
+  const state = newDuel({ guardianIndex: 8, seed: 2218, ascension: 2, bonusPusakaIds: ["keris-purnama", "lentera-fajar"] });
+  state.turn = 6; // Sisa Senja = 7 dari 12
   state.phase = { name: "Senja Merah", note: "Api +1 Serang" };
-  forceHand(state, ["medan-senja-merah", "penyu-senja", "tari-bara", "lumba-senja", "mantra-bara", "mantra-rantai"]);
-  state.player.energy = 14;
-  playCard(state, instOf(state, "medan-senja-merah").uid);
+  forceHand(state, ["medan-gerhana", "mantra-bara", "pustakawan-senja", "penyu-senja", "tari-bara", "mantra-rantai", "gema-mantra"]);
+  state.player.energy = 20;
+  playCard(state, instOf(state, "medan-gerhana").uid);
+  playCard(state, instOf(state, "mantra-bara").uid);
+  playCard(state, instOf(state, "pustakawan-senja").uid); // Mantra Bara kembali dari arsip buangan
   playCard(state, instOf(state, "penyu-senja").uid);
   playCard(state, instOf(state, "tari-bara").uid);
-  playCard(state, instOf(state, "lumba-senja").uid);
-  playCard(state, instOf(state, "mantra-bara").uid);
-  playCard(state, instOf(state, "mantra-rantai").uid);
-  // Penjaga: tiga roh di meja (termasuk Agung), niat Rantai Mantra terbaca.
+  playCard(state, instOf(state, "mantra-bara").uid); // Rantai x2
+  playCard(state, instOf(state, "mantra-rantai").uid); // Rantai x3
+  playCard(state, instOf(state, "gema-mantra").uid); // Gema Arsip + Rantai x4
+  // Raja Senja: tiga roh di meja (dua Agung), niat Gerhana terbaca.
   state.foe.board = [
-    { uid: 9001, cardId: "gerhana-kecil", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 1 },
+    { uid: 9001, cardId: "naga-senja", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 2 },
     { uid: 9002, cardId: "ratu-purnama", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 0 },
-    { uid: 9003, cardId: "kelelawar-senja", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 0 },
+    { uid: 9003, cardId: "gerhana-kecil", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 1 },
   ];
-  state.foe.hp = 19;
+  state.foe.hp = 21;
   state.foe.shield = 2;
-  state.foe.handCount = 4;
-  state.foe.intent = "mantra-rantai";
-  state.player.hp = 23;
-  state.player.shield = 3;
+  state.foe.handCount = 5;
+  state.foe.intent = "gerhana";
+  state.player.hp = 24;
+  state.player.shield = 4;
   state.player.board.forEach((r) => { r.sick = false; });
-  state.player.board[0].damageTaken = 2;
-  forceHand(state, ["naga-senja", "ratu-purnama", "mantra-gerhana", "mantra-senja-akhir", "bara-kecil"]);
+  const penyu = state.player.board.find((r) => r.cardId === "penyu-senja");
+  if (penyu) penyu.damageTaken = 2;
+  forceHand(state, ["naga-senja", "mantra-gerhana", "mantra-senja-akhir", "arsiparis-agung", "bara-kecil"]);
   state.player.hand = state.player.hand.slice(0, 5);
   state.player.energy = 6;
   state.player.maxEnergy = 7;
-  state.lastEvent = "Rantai Mantra x2 MENYALA! Niat: Rantai Mantra 5 dmg — Perisai atau habisi sekarang! Sisa Senja 8/12.";
-  state.stats = { damageDealt: 16, combos: 3, maxChain: 2, cardsPlayed: 7, rohSummoned: 3 };
+  state.log.push("Raja Senja memanggil Naga Senja dan Ratu Purnama.");
+  state.log.push("Rantai Mantra x4 MENYALA! Gema Arsip berdentang 6 damage.");
+  state.lastEvent = "Rantai x4 + Gema Arsip! Niat Gerhana terbaca — umpan terpasang, Mantra Gerhana siap.";
+  state.stats = { damageDealt: 33, combos: 6, maxChain: 4, cardsPlayed: 11, rohSummoned: 3, echoes: 1 };
   return state;
 }
 
@@ -61,8 +70,10 @@ export function buildVerdictState() {
   state.turn = 8;
   state.player.hp = 14;
   state.foe.hp = 0;
-  state.stats = { damageDealt: 42, combos: 5, maxChain: 3, cardsPlayed: 15, rohSummoned: 6 };
-  state.lastEvent = "Duel selesai — verdict Penjaga Gerhana dibacakan.";
+  state.stats = { damageDealt: 51, combos: 9, maxChain: 4, cardsPlayed: 19, rohSummoned: 7, echoes: 2 };
+  state.log.push("Mantra Senja Akhir: 9 damage ke Raja Senja. Raja Senja tumbang!");
+  state.log.push("MENANG — Senja Kembali. Skor 1073. Endless Senja terbuka.");
+  state.lastEvent = "Duel selesai — verdict Raja Senja dibacakan, rincian skor dan replay log tampil.";
   return state;
 }
 
@@ -71,8 +82,8 @@ export function buildDraftState() {
   return {
     state,
     guardian: state.guardian,
-    choices: draftChoicesFor(7, 2218),
-    ownedIds: ["keris-purnama", "lentera-roh"],
+    choices: draftChoicesFor(8, 2218),
+    ownedIds: ["keris-purnama", "lentera-fajar"],
   };
 }
 

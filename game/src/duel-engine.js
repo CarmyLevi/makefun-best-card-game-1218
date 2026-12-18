@@ -1,9 +1,11 @@
-// Senja Duel v2 — mesin duel: giliran, Cahaya, kombo rantai, niat Penjaga
-// yang terbaca (10 jenis), countdown Sisa Senja 12 giliran, pusaka draft campaign.
-// Semua aturan murni di sini; render-table.js hanya menggambar keadaan.
+// Senja Duel v3 — mesin duel: giliran, Cahaya, kombo rantai, gema Arsip,
+// niat Penjaga yang terbaca (11 jenis), countdown Sisa Senja, pusaka draft
+// campaign, Ascension & Endless (modes-senja.js). Semua aturan murni di sini;
+// render-table.js hanya menggambar keadaan.
 
 import { CARD_BY_ID, PLAYER_DECK_IDS, GUARDIANS, phaseForTurn } from "./cards-senja.js";
 import { mulberry32, shuffleWith } from "./random-senja.js";
+import { ascensionFor, endlessHpBonus, scoreBreakdown } from "./modes-senja.js";
 
 export const BOARD_SLOTS = 3;
 export const PLAYER_MAX_HP = 30;
@@ -18,25 +20,32 @@ export function cardOf(inst) {
   return CARD_BY_ID[inst.cardId];
 }
 
-// Sisa Senja: berapa giliran tersisa sebelum senja habis (countdown, bukan count-up).
+// Sisa Senja: berapa giliran tersisa sebelum senja habis (countdown, bukan
+// count-up). Batasnya state.maxTurns: 12, atau 10 pada Ascension III.
 export function sisaSenja(state) {
-  return Math.max(0, MAX_TURNS - state.turn + 1);
+  return Math.max(0, (state.maxTurns ?? MAX_TURNS) - state.turn + 1);
 }
 
 // Fraksi countdown untuk bar Sisa Senja (1 = senja penuh, 0 = malam tiba).
 export function sisaSenjaFraction(state) {
-  return sisaSenja(state) / MAX_TURNS;
+  return sisaSenja(state) / (state.maxTurns ?? MAX_TURNS);
 }
 
-export function newDuel({ guardianIndex = 0, seed = 1, quick = false, bonusPusakaIds = [] } = {}) {
+export function newDuel({ guardianIndex = 0, seed = 1, quick = false, bonusPusakaIds = [], ascension = 0, endlessLoop = 0, dailyDate = null } = {}) {
   const rng = mulberry32(seed);
   const guardian = GUARDIANS[guardianIndex % GUARDIANS.length];
+  const asc = ascensionFor(ascension);
+  const foeMaxHp = guardian.hp + asc.hpBonus + endlessHpBonus(endlessLoop);
   const state = {
     rng,
     seed,
     quick,
     guardianIndex,
     guardian,
+    ascension: asc.level,
+    endlessLoop,
+    dailyDate,
+    maxTurns: asc.maxTurns,
     turn: 1,
     phase: phaseForTurn(1),
     bonusPusakaIds: [...bonusPusakaIds],
@@ -47,15 +56,16 @@ export function newDuel({ guardianIndex = 0, seed = 1, quick = false, bonusPusak
       hand: [], board: [], pusaka: [], discard: [],
     },
     foe: {
-      hp: guardian.hp, maxHp: guardian.hp, shield: 0,
-      handCount: 4, board: [], intentIndex: 0, intent: null,
+      hp: foeMaxHp, maxHp: foeMaxHp, shield: asc.startShield,
+      handCount: 4, board: [], intentIndex: 0, intent: null, charge: 0,
     },
     field: null,
     mantraThisTurn: 0,
-    stats: { damageDealt: 0, combos: 0, maxChain: 0, cardsPlayed: 0, rohSummoned: 0 },
+    lastMantraDamage: 0, // untuk Gema Arsip: damage mantra terakhir ke Penjaga
+    stats: { damageDealt: 0, combos: 0, maxChain: 0, cardsPlayed: 0, rohSummoned: 0, echoes: 0 },
     log: [],
     over: null, // "win" | "loss"
-    lastEvent: "Duel dimulai. Penjaga menunjukkan niatnya. Sisa Senja: 12 giliran.",
+    lastEvent: `Duel dimulai. Penjaga menunjukkan niatnya. Sisa Senja: ${asc.maxTurns} giliran.`,
   };
   // Pusaka hasil draft campaign aktif sejak giliran 1.
   for (const id of bonusPusakaIds) {
@@ -66,7 +76,7 @@ export function newDuel({ guardianIndex = 0, seed = 1, quick = false, bonusPusak
   state.player.energy = state.player.maxEnergy;
   drawCards(state, 4);
   state.foe.intent = nextIntent(state);
-  logLine(state, `Duel melawan ${guardian.name} dimulai. Sisa Senja ${MAX_TURNS} giliran.`);
+  logLine(state, `Duel melawan ${guardian.name} dimulai. Sisa Senja ${state.maxTurns} giliran. Ascension ${asc.level} ${asc.name}${endlessLoop ? `, Endless putaran ${endlessLoop + 1}` : ""}.`);
   return state;
 }
 
@@ -114,6 +124,10 @@ export function effectiveAtk(state, inst, side) {
   if (card.family === "bulan" || card.tags.includes("bulan")) {
     if (side === "player") atk += passiveSum(state, "bulanAtk");
     atk += fieldFx(state, "bulanAtkAll");
+  }
+  if (card.family === "arsip" || card.tags.includes("arsip")) {
+    if (side === "player") atk += passiveSum(state, "arsipAtk");
+    atk += fieldFx(state, "arsipAtkAll");
   }
   if (card.tags.includes("agung")) atk += fieldFx(state, "agungAtkAll");
   if (side === "player" && card.combo?.ifMantraThisTurn && state.mantraThisTurn > 0) atk += card.combo.ifMantraThisTurn.atk;
@@ -241,9 +255,40 @@ export function playCard(state, uid) {
   return { ok: true };
 }
 
+// Arsip hidup: mantra terakhir di tumpukan buangan kembali ke tangan.
+function returnLastMantra(state, why) {
+  for (let i = state.player.discard.length - 1; i >= 0; i--) {
+    if (cardOf(state.player.discard[i]).kind === "mantra") {
+      const [inst] = state.player.discard.splice(i, 1);
+      if (state.player.hand.length < 8) state.player.hand.push(inst);
+      logLine(state, `${why}: ${cardOf(inst).name} kembali dari arsip buangan ke tanganmu.`);
+      return true;
+    }
+  }
+  logLine(state, `${why}: arsip buangan belum berisi mantra.`);
+  return false;
+}
+
+// Gema Arsip: ulangi damage mantra terakhir ke Penjaga (dibatasi cap),
+// ditambah bonus gema dari Pusaka/Medan Arsip yang aktif.
+function echoLastMantra(state, cap, why) {
+  const bonus = passiveSum(state, "echoDamage") + fieldFx(state, "echoAll");
+  const amount = Math.min(cap, state.lastMantraDamage) + bonus;
+  if (amount <= 0) { logLine(state, `${why}: belum ada mantra untuk digemakan.`); return; }
+  state.stats.echoes++;
+  state.stats.combos++;
+  damageFoe(state, amount, `${why} (gema mantra terakhir)`);
+}
+
 function applyOnPlay(state, card) {
   const fx = card.onPlay;
   if (!fx) return;
+  if (fx.returnMantra) returnLastMantra(state, card.name);
+  if (fx.echoLast) echoLastMantra(state, fx.echoLast, card.name);
+  if (fx.drawIfDiscard && state.player.discard.length >= fx.drawIfDiscard.min) {
+    drawCards(state, fx.drawIfDiscard.draw);
+    logLine(state, `${card.name}: arsip buangan ${state.player.discard.length} kartu — tarik ${fx.drawIfDiscard.draw} lagi.`);
+  }
   if (fx.damageFoe) damageFoe(state, fx.damageFoe, card.name);
   if (fx.healSelf) {
     state.player.hp = Math.min(state.player.maxHp, state.player.hp + fx.healSelf);
@@ -279,7 +324,16 @@ function applySpell(state, card, chain) {
   const chainBonus = chain > 0
     ? (s.chainBonus ?? 0) + passiveSum(state, "chainDamage") + fieldFx(state, "chainBonusAll") + (state.phase.name === "Senja Emas" ? 1 : 0)
     : 0;
-  if (s.damageFoe) damageFoe(state, s.damageFoe + mantraBonus + chainBonus, card.name);
+  if (s.echoLast) echoLastMantra(state, s.echoLast, card.name);
+  if (s.returnMantraToHand) returnLastMantra(state, card.name);
+  if (s.echoIfDiscard && state.player.discard.length >= s.echoIfDiscard.min) {
+    state.lastMantraDamage = s.echoIfDiscard.damage + mantraBonus + chainBonus;
+    damageFoe(state, state.lastMantraDamage, `${card.name} (arsip buangan bergema)`);
+  }
+  if (s.damageFoe) {
+    state.lastMantraDamage = s.damageFoe + mantraBonus + chainBonus;
+    damageFoe(state, state.lastMantraDamage, card.name);
+  }
   if (s.damageAllFoeRoh) {
     for (const r of [...state.foe.board]) damageRoh(state, state.foe.board, r, s.damageAllFoeRoh + mantraBonus + chainBonus, "foe");
     logLine(state, `${card.name} menghantam semua roh lawan.`);
@@ -334,18 +388,19 @@ export function attackWith(state, uid, targetUid = null) {
   return { ok: true };
 }
 
-// ---- Niat Penjaga: 10 jenis, selalu terbaca sebelum giliran lawan ----
+// ---- Niat Penjaga: 11 jenis, selalu terbaca sebelum giliran lawan ----
 const INTENT_LABELS = {
   "serang": { label: "Serang", detail: "Roh Penjaga menyerang rohmu / dirimu", icon: "⚔" },
-  "serang-besar": { label: "Serang Besar", detail: "Serangan berat +2 langsung ke dirimu — pasang penahan!", icon: "⚔⚔" },
+  "serang-besar": { label: "Serang Besar", detail: "Serangan +2 ke dirimu — pasang penahan!", icon: "⚔⚔" },
   "panggil": { label: "Panggil Roh", detail: "Penjaga memanggil roh baru ke meja", icon: "✦" },
-  "panggil-besar": { label: "Panggil Agung", detail: "Penjaga memanggil roh Agung besar — siapkan Gerhana!", icon: "✦★" },
+  "panggil-besar": { label: "Panggil Agung", detail: "Roh Agung besar datang — siapkan Gerhana!", icon: "✦★" },
   "perisai": { label: "Perisai", detail: "Penjaga menambah Perisai +4", icon: "⛨" },
   "sembuh": { label: "Sembuh", detail: "Penjaga menyembuhkan diri 4", icon: "✚" },
   "mantra": { label: "Mantra", detail: "3 damage ke dirimu", icon: "✦✦" },
-  "mantra-rantai": { label: "Rantai Mantra", detail: "5 damage ke dirimu — naikkan Perisai sekarang!", icon: "✦✦✦" },
-  "gerhana": { label: "Gerhana", detail: "Menghancurkan rohmu terkuat — jangan taruh rajamu!", icon: "◐" },
-  "kutuk": { label: "Kutuk Bulan", detail: "Rohmu terkuat -2 Serang permanen — serang sebelum dikutuk!", icon: "☾" },
+  "mantra-rantai": { label: "Rantai Mantra", detail: "5 damage ke dirimu — naikkan Perisai!", icon: "✦✦✦" },
+  "gerhana": { label: "Gerhana", detail: "Hancurkan roh terkuatmu — jangan taruh raja!", icon: "◐" },
+  "kutuk": { label: "Kutuk Bulan", detail: "Roh terkuatmu -2 Serang — serang duluan!", icon: "☾" },
+  "simpan": { label: "Simpan Tenaga", detail: "Perisai +2, serangan +2 — habiskan Perisainya!", icon: "❖" },
 };
 
 export function intentInfo(intent) {
@@ -377,13 +432,15 @@ function foeSummon(state, big = false) {
 export function endTurn(state) {
   if (state.over) return state;
   const intent = state.foe.intent;
+  const ascBonus = ascensionFor(state.ascension ?? 0).intentBonus;
   logLine(state, `— Giliran Penjaga: ${intentInfo(intent).label} —`);
   if (intent === "panggil") foeSummon(state);
   else if (intent === "panggil-besar") foeSummon(state, true);
   else if (intent === "perisai") { state.foe.shield += 4; logLine(state, "Penjaga menambah Perisai +4."); }
+  else if (intent === "simpan") { state.foe.shield += 2; state.foe.charge = 2; logLine(state, "Penjaga menyimpan tenaga: Perisai +2, serangan berikutnya +2."); }
   else if (intent === "sembuh") { state.foe.hp = Math.min(state.foe.maxHp, state.foe.hp + 4); logLine(state, "Penjaga sembuh 4."); }
-  else if (intent === "mantra") damagePlayer(state, 3, "Mantra Penjaga");
-  else if (intent === "mantra-rantai") damagePlayer(state, 5, "Rantai Mantra Penjaga");
+  else if (intent === "mantra") damagePlayer(state, 3 + ascBonus, "Mantra Penjaga");
+  else if (intent === "mantra-rantai") damagePlayer(state, 5 + ascBonus, "Rantai Mantra Penjaga");
   else if (intent === "kutuk") {
     const target = strongest(state.player.board, state, "player");
     if (target) { target.atkBonus -= 2; logLine(state, `Kutuk Bulan: ${cardOf(target).name} -2 Serang.`); }
@@ -396,7 +453,7 @@ export function endTurn(state) {
   for (const roh of [...state.foe.board]) {
     if (state.over) break;
     if (roh.sick) { roh.sick = false; continue; }
-    const atk = effectiveAtk(state, roh, "foe") + (intent === "serang-besar" ? 2 : 0);
+    const atk = effectiveAtk(state, roh, "foe") + (intent === "serang-besar" ? 2 : 0) + (state.foe.charge ?? 0);
     const target = weakest(state.player.board, state, "player");
     if (target && intent !== "serang-besar") {
       logLine(state, `${cardOf(roh).name} menyerang ${cardOf(target).name} (${atk}).`);
@@ -406,10 +463,11 @@ export function endTurn(state) {
       damagePlayer(state, atk, cardOf(roh).name);
     }
   }
+  state.foe.charge = 0; // tenaga tersimpan habis dipakai giliran ini
   if (state.over) return state;
   state.turn++;
   // Sisa Senja habis: senja menentukan pemenang dari sisa nyawa.
-  if (state.turn > MAX_TURNS) {
+  if (state.turn > (state.maxTurns ?? MAX_TURNS)) {
     state.over = state.foe.hp < state.player.hp ? "win" : "loss";
     state.lastEvent = state.over === "win"
       ? "Sisa Senja habis — nyawa Penjaga lebih rendah. Senja memihakmu!"
@@ -438,18 +496,17 @@ export function endTurn(state) {
 export function verdictFor(state) {
   const s = state.stats;
   const g = state.guardian;
-  const sisaBonus = state.over === "win" ? sisaSenja(state) * 10 : 0;
-  const score = s.damageDealt * 10 + s.combos * 25 + s.maxChain * 15 + (state.over === "win" ? 200 : 0) + Math.max(0, state.player.hp) * 2 + sisaBonus;
+  const score = scoreBreakdown(state).total;
   if (state.over === "win") {
     return {
       title: "MENANG — Senja Kembali",
-      narrative: `${g.verdictWin} ${s.maxChain >= 3 ? `Rantai mantramu menyala ${s.maxChain} kali berturut-turut.` : s.combos >= 2 ? "Kombinasi kartumu rapi dan terbaca." : "Duel yang sabar dan bersih."} Sisa Senja ${sisaSenja(state)} giliran — ${sisaSenja(state) >= 4 ? "menang cepat, gaya raja." : "menang tipis, jantung berdebar."}`,
+      narrative: `${g.verdictWin} ${s.maxChain >= 3 ? `Rantai mantramu menyala ${s.maxChain} kali berturut-turut.` : s.combos >= 2 ? "Kombinasi kartumu rapi dan terbaca." : "Duel yang sabar dan bersih."}${s.echoes ? ` Gema Arsipmu berdentang ${s.echoes} kali.` : ""} Sisa Senja ${sisaSenja(state)} giliran — ${sisaSenja(state) >= 4 ? "menang cepat, gaya raja." : "menang tipis, jantung berdebar."}`,
       score,
     };
   }
   return {
     title: "KALAH — Malam Menang",
-    narrative: `${g.verdictLoss} ${state.turn > MAX_TURNS ? "Sisa Senja habis sebelum Penjaga tumbang — naikkan tekanan sejak giliran awal." : state.foe.hp <= 5 ? `Sangat dekat! ${g.name} tersisa ${Math.max(0, state.foe.hp)} nyawa.` : "Baca niat Penjaga, simpan Mantra Gerhana untuk roh terkuatnya, lalu coba lagi."}`,
+    narrative: `${g.verdictLoss} ${state.turn > (state.maxTurns ?? MAX_TURNS) ? "Sisa Senja habis sebelum Penjaga tumbang — naikkan tekanan sejak giliran awal." : state.foe.hp <= 5 ? `Sangat dekat! ${g.name} tersisa ${Math.max(0, state.foe.hp)} nyawa.` : "Baca niat Penjaga, simpan Mantra Gerhana untuk roh terkuatnya, lalu coba lagi."}`,
     score,
   };
 }
