@@ -48,7 +48,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .card-family { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #6b3a12; text-align: right; }
 .card-art {
-  margin: 3px 0 2px; height: 28px; border-radius: 8px; position: relative; overflow: hidden;
+  margin: 2px 0 1px; height: 21px; border-radius: 8px; position: relative; overflow: hidden;
   background: linear-gradient(180deg, #ffd9a8, var(--fam));
   display: grid; place-items: center;
 }
@@ -85,7 +85,7 @@ button { font-family: inherit; cursor: pointer; }
 .foe-row, .player-row { display: flex; gap: 10px; align-items: stretch; }
 .life-panel { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 4px 14px; min-width: 230px; }
 .life-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-dim); }
-.life-big { font-size: 32px; font-weight: 900; line-height: 1.05; }
+.life-big { font-size: 36px; font-weight: 900; line-height: 1.05; }
 .life-max { font-size: 20px; color: var(--ink-dim); }
 .shield { font-size: 20px; color: #9fd8ff; }
 .life-bar { height: 10px; background: #140a1c; border-radius: 999px; overflow: hidden; margin: 2px 0; }
@@ -110,7 +110,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .board { display: flex; gap: 10px; align-items: stretch; }
 .slot {
-  flex: 1; min-height: 126px; border-radius: 12px; position: relative; padding: 0;
+  flex: 1; min-height: 110px; border-radius: 12px; position: relative; padding: 0;
   background: #ffffff14; border: 2px dashed #ffb37a88; color: var(--ink-dim);
   display: grid; place-items: center; font-size: 14px; font-weight: 700;
 }
@@ -153,7 +153,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .hand { display: flex; gap: 9px; justify-content: center; align-items: stretch; }
 .hand-card {
-  width: 172px; min-height: 154px; padding: 0; background: transparent; border: none; position: relative;
+  width: 172px; min-height: 126px; padding: 0; background: transparent; border: none; position: relative;
   transition: transform .12s ease;
 }
 .hand-card.playable:hover { transform: translateY(-8px); }
@@ -178,7 +178,12 @@ button { font-family: inherit; cursor: pointer; }
 .game-title { font-size: 76px; margin: 0; letter-spacing: .08em; font-weight: 900; text-shadow: 0 4px 0 #2a1200, 0 8px 24px #00000088; }
 .game-subtitle { font-size: 19px; color: var(--ink); margin: 6px 0 14px; }
 .title-cards { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
-.title-cards .card-face { width: 168px; min-height: 168px; }
+.title-cards .card-face { width: 168px; min-height: 140px; }
+.title-screen { padding-top: 6px; }
+.game-title { font-size: 60px; }
+.title-sun { width: 180px; height: 84px; margin-bottom: -26px; }
+.guardian-card { padding: 7px 10px; }
+.title-actions { margin: 10px 0 8px; }
 .campaign h2 { font-size: 22px; margin: 8px 0; }
 .guardian-grid { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .guardian-card {
@@ -234,3 +239,54 @@ button { font-family: inherit; cursor: pointer; }
 @keyframes intentPulse { 0%, 100% { box-shadow: 0 0 0 0 #ff6b6b00; } 50% { box-shadow: 0 0 14px 2px #ff6b6b66; } }
 .intent-panel { animation: intentPulse 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .hand-card { animation: none; transition: none; } }
+
+/* ---------- v2: Sisa Senja countdown ---------- */
+.senja-countdown {
+  min-width: 190px; background: linear-gradient(180deg, #6b4a12, #2a1c33); border: 3px solid var(--gold);
+  border-radius: 12px; padding: 5px 14px; text-align: center;
+}
+.senja-countdown.danger { border-color: var(--red); background: linear-gradient(180deg, #5a1f2e, #2a1c33); }
+.senja-label { font-size: 11.5px; font-weight: 900; letter-spacing: .12em; color: var(--gold); }
+.senja-countdown.danger .senja-label { color: #ffb3b3; }
+.senja-big { font-size: 34px; font-weight: 900; line-height: 1.05; }
+.senja-max { font-size: 15px; color: var(--ink-dim); font-weight: 700; }
+.senja-bar { height: 11px; background: #140a1c; border-radius: 999px; overflow: hidden; margin: 2px 0; }
+.senja-bar span { display: block; height: 100%; background: linear-gradient(90deg, #ff6b6b, #ff9a5c, #ffd166); }
+.senja-note { font-size: 11.5px; font-weight: 700; color: var(--ink-dim); }
+.senja-item { border-color: var(--gold); font-size: 13.5px; }
+
+/* ---------- v2: judul 9 Penjaga ---------- */
+.guardian-grid.nine { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1080px; margin: 0 auto; }
+.guardian-grid.nine .guardian-card { width: auto; }
+
+/* ---------- v2: draft Pusaka ---------- */
+.draft-screen { max-width: 1180px; margin: 0 auto; padding: 18px 16px 26px; text-align: center; }
+.draft-grid { display: flex; gap: 14px; justify-content: center; margin: 16px 0; }
+.draft-card {
+  width: 300px; background: var(--panel); border: 3px solid var(--gold); border-radius: 14px;
+  padding: 10px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+}
+.draft-card:hover { box-shadow: 0 0 0 3px var(--gold), 0 0 22px #ffd16666; transform: translateY(-4px); }
+.draft-card .card-face { min-height: 230px; }
+.draft-card .card-name { font-size: 20px; }
+.draft-card .card-text { font-size: 15px; }
+.draft-pick { background: linear-gradient(180deg, #ff9a5c, #e85d3d); color: #2a1200; font-weight: 900; font-size: 17px; border-radius: 9px; padding: 8px; }
+.draft-note { font-size: 15px; color: var(--ink-dim); }
+
+/* ---------- v2: sinergi rating + deck viewer ---------- */
+.synergy-panel.top { margin-top: 0; }
+.synergy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.synergy-slip { background: #140a1c88; border: 1.5px solid #6b4a7a; border-radius: 10px; padding: 7px 11px; font-size: 14px; }
+.rating-bar { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-left: 6px; }
+.rating-seg { width: 16px; height: 9px; border-radius: 3px; background: #140a1c; border: 1px solid #6b4a7a; display: inline-block; }
+.rating-seg.on { background: var(--gold); border-color: var(--gold); }
+.rating-bar strong { color: var(--gold); font-size: 13px; }
+.synergy-counter { font-size: 14.5px; margin: 10px 0 0; }
+.deck-viewer { background: var(--panel); border: 2px solid #39c2d7; border-radius: 12px; padding: 10px 16px; margin-top: 14px; }
+.deck-viewer h2 { margin: 2px 0 8px; font-size: 19px; }
+.deck-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.deck-chip { border: 1.5px solid var(--fam, var(--gold)); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; background: #140a1c88; }
+.slip-power { font-size: 12px; font-weight: 800; color: var(--gold); margin: 5px 3px 0; }
+.codex-grid { grid-template-columns: repeat(6, 1fr); }
+.end-rival { font-size: 15px; font-weight: 800; color: var(--gold); margin: 2px 0; }
+.end-draft { font-size: 15px; font-weight: 700; }
