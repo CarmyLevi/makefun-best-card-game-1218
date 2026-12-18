@@ -1,16 +1,20 @@
-// Senja Duel — pengikat utama: layar judul, meja duel, Kitab Senja, akhir duel.
+// Senja Duel v2 — pengikat utama: judul (9 Penjaga), meja duel, draft Pusaka
+// antar-duel campaign, Kitab Senja 84 kartu, akhir duel dengan verdict per rival.
 // Keyboard: 1-8 mainkan kartu tangan · Enter akhiri giliran · C kitab · Esc judul.
 
 import { newDuel, playCard, attackWith, endTurn, cardOf } from "./duel-engine.js";
-import { renderDuel, renderTitle, renderCodex, renderEnd, renderVerdictShowcase } from "./render-table.js";
-import { buildCoverState, buildVerdictState, shotFromQuery } from "./shots.js";
+import { GUARDIANS, draftChoicesFor } from "./cards-senja.js";
+import { renderDuel, renderTitle, renderCodex, renderEnd, renderVerdictShowcase, renderDraft } from "./render-table.js";
+import { buildCoverState, buildVerdictState, buildDraftState, shotFromQuery } from "./shots.js";
 import { sfx } from "./sound-synth.js";
 
 const root = document.getElementById("app");
 const status = document.getElementById("status");
 const ui = { screen: "title", guardianIndex: 0, selectedUid: null, returnTo: "title" };
 let state = null;
-let seedCounter = 1218;
+let seedCounter = 2218;
+// Campaign: pusaka hasil draft yang terbawa ke duel berikutnya.
+const campaign = { seed: 2218, ownedPusakaIds: [] };
 
 function announce(text) {
   if (status) status.textContent = text;
@@ -21,8 +25,8 @@ function showTitle() {
   ui.selectedUid = null;
   renderTitle(root, ui, {
     pickGuardian(i) { ui.guardianIndex = i; showTitle(); },
-    start() { startDuel(ui.guardianIndex, false); },
-    quick() { startDuel(Math.floor(Math.random() * 5), true); },
+    start() { campaign.ownedPusakaIds = []; startDuel(ui.guardianIndex, false); },
+    quick() { startDuel(Math.floor(Math.random() * GUARDIANS.length), true); },
     codex() { ui.returnTo = "title"; showCodex(); },
   });
   announce("Senja Duel — layar judul. Pilih Penjaga lalu Mulai Duel.");
@@ -30,7 +34,7 @@ function showTitle() {
 
 function startDuel(guardianIndex, quick) {
   seedCounter += 7;
-  state = newDuel({ guardianIndex, seed: seedCounter, quick });
+  state = newDuel({ guardianIndex, seed: seedCounter, quick, bonusPusakaIds: quick ? [] : campaign.ownedPusakaIds });
   ui.screen = "duel";
   ui.selectedUid = null;
   sfx.deal();
@@ -96,7 +100,23 @@ function showCodex() {
   renderCodex(root, {
     back() { if (ui.returnTo === "duel" && state) showDuel(); else if (ui.returnTo === "end" && state) showEnd(); else showTitle(); },
   });
-  announce("Kitab Senja — 36 kartu.");
+  announce("Kitab Senja — 84 kartu bernama, 12 sinergi berating, deck viewer 30 kartu.");
+}
+
+// Draft antar-duel: setelah menang campaign, pilih 1 dari 3 Pusaka.
+function showDraft() {
+  ui.screen = "draft";
+  const choices = draftChoicesFor(state.guardianIndex, campaign.seed).filter((id) => !campaign.ownedPusakaIds.includes(id));
+  const picks = choices.length >= 3 ? choices : draftChoicesFor(state.guardianIndex + 3, campaign.seed);
+  renderDraft(root, { guardian: state.guardian, choices: picks, ownedIds: campaign.ownedPusakaIds }, {
+    pick(id) {
+      if (!campaign.ownedPusakaIds.includes(id)) campaign.ownedPusakaIds.push(id);
+      sfx.win();
+      ui.guardianIndex = Math.min(GUARDIANS.length - 1, state.guardianIndex + 1);
+      startDuel(ui.guardianIndex, false);
+    },
+  });
+  announce("Draft Pusaka — pilih 1 dari 3 untuk duel berikutnya.");
 }
 
 function showEnd() {
@@ -104,7 +124,7 @@ function showEnd() {
   if (state.over === "win") sfx.win(); else sfx.loss();
   renderEnd(root, state, {
     rematch() { startDuel(state.guardianIndex, state.quick); },
-    next() { ui.guardianIndex = Math.min(4, state.guardianIndex + 1); startDuel(ui.guardianIndex, false); },
+    next() { showDraft(); },
     codex() { ui.returnTo = "end"; showCodex(); },
     title() { showTitle(); },
   });
@@ -137,6 +157,12 @@ if (shot === "cover") {
   state = buildVerdictState();
   ui.screen = "verdict";
   renderVerdictShowcase(root, state, { back() { showDuel(); } });
+} else if (shot === "draft") {
+  const d = buildDraftState();
+  state = d.state;
+  campaign.ownedPusakaIds = d.ownedIds;
+  ui.screen = "draft";
+  renderDraft(root, d, { pick() { showTitle(); } });
 } else {
   showTitle();
 }

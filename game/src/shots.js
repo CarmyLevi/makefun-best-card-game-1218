@@ -1,14 +1,15 @@
-// Senja Duel — mode shot deterministik untuk screenshot 1280x800.
-// ?shot=cover | title | codex | verdict — keadaan dibangun tetap agar render identik.
+// Senja Duel v2 — mode shot deterministik untuk screenshot 1280x800.
+// ?shot=cover | title | codex | verdict | draft — keadaan dibangun tetap agar render identik.
+// Cover adalah prioritas final-heat: meja mid-game lengkap + Sisa Senja terbaca.
 
-import { newDuel, playCard, endTurn } from "./duel-engine.js";
+import { newDuel, playCard } from "./duel-engine.js";
+import { draftChoicesFor } from "./cards-senja.js";
 
 function instOf(state, cardId, where = "hand") {
   return state.player[where].find((c) => c.cardId === cardId);
 }
 
 function forceHand(state, ids) {
-  // Tarik kartu tertentu ke tangan dari dek (deterministik untuk shot).
   const wanted = [];
   for (const id of ids) {
     const fromHand = state.player.hand.findIndex((c) => c.cardId === id);
@@ -20,57 +21,63 @@ function forceHand(state, ids) {
 }
 
 export function buildCoverState() {
-  const state = newDuel({ guardianIndex: 2, seed: 1218 });
-  // Giliran 5: meja penuh dua pihak, medan + pusaka aktif, rantai mantra menyala.
-  state.turn = 5;
+  // Penjaga Gerhana (VIII): niat Rantai Mantra terbaca, pusaka draft langka aktif.
+  const state = newDuel({ guardianIndex: 7, seed: 2218, bonusPusakaIds: ["keris-purnama"] });
+  state.turn = 5; // Sisa Senja = 8 dari 12
   state.phase = { name: "Senja Merah", note: "Api +1 Serang" };
-  forceHand(state, ["naga-senja", "mantra-rantai", "mantra-bara", "dewi-danau", "medan-senja-merah", "keris-senja", "tari-bara", "penyu-senja"]);
-  state.player.energy = 10;
-  state.player.maxEnergy = 7;
-  playCard(state, instOf(state, "keris-senja").uid);
+  forceHand(state, ["medan-senja-merah", "penyu-senja", "tari-bara", "lumba-senja", "mantra-bara", "mantra-rantai"]);
+  state.player.energy = 14;
   playCard(state, instOf(state, "medan-senja-merah").uid);
   playCard(state, instOf(state, "penyu-senja").uid);
   playCard(state, instOf(state, "tari-bara").uid);
-  state.player.energy = 10;
-  forceHand(state, ["lumba-senja"]);
   playCard(state, instOf(state, "lumba-senja").uid);
   playCard(state, instOf(state, "mantra-bara").uid);
   playCard(state, instOf(state, "mantra-rantai").uid);
-  // Penjaga: dua roh di meja, niat Serang Besar terbaca.
+  // Penjaga: tiga roh di meja (termasuk Agung), niat Rantai Mantra terbaca.
   state.foe.board = [
-    { uid: 9001, cardId: "buaya-muara", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 1 },
-    { uid: 9002, cardId: "tari-bara", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 0 },
+    { uid: 9001, cardId: "gerhana-kecil", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 1 },
+    { uid: 9002, cardId: "ratu-purnama", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 0 },
+    { uid: 9003, cardId: "kelelawar-senja", hpBonus: 0, atkBonus: 0, sick: false, damageTaken: 0 },
   ];
-  state.foe.hp = 17;
+  state.foe.hp = 19;
   state.foe.shield = 2;
   state.foe.handCount = 4;
-  state.foe.intent = "serang-besar";
-  state.player.hp = 22;
+  state.foe.intent = "mantra-rantai";
+  state.player.hp = 23;
   state.player.shield = 3;
   state.player.board.forEach((r) => { r.sick = false; });
   state.player.board[0].damageTaken = 2;
-  forceHand(state, ["naga-senja", "dewi-danau", "mantra-gerhana", "bara-kecil", "medan-pasar"]);
+  forceHand(state, ["naga-senja", "ratu-purnama", "mantra-gerhana", "mantra-senja-akhir", "bara-kecil"]);
   state.player.hand = state.player.hand.slice(0, 5);
-  state.player.energy = 5;
-  state.lastEvent = "Rantai Mantra x2 menyala! Niat Penjaga: Serang Besar — pasang penahan atau serang sekarang.";
-  state.stats = { damageDealt: 13, combos: 2, maxChain: 2, cardsPlayed: 6, rohSummoned: 2 };
+  state.player.energy = 6;
+  state.player.maxEnergy = 7;
+  state.lastEvent = "Rantai Mantra x2 MENYALA! Niat: Rantai Mantra 5 dmg — Perisai atau habisi sekarang! Sisa Senja 8/12.";
+  state.stats = { damageDealt: 16, combos: 3, maxChain: 2, cardsPlayed: 7, rohSummoned: 3 };
   return state;
 }
 
 export function buildVerdictState() {
   const state = buildCoverState();
-  state.turn = 9;
+  state.turn = 8;
   state.player.hp = 14;
   state.foe.hp = 0;
-  state.stats = { damageDealt: 30, combos: 4, maxChain: 3, cardsPlayed: 14, rohSummoned: 5 };
-  state.lastEvent = "Duel selesai — verdict dibacakan.";
+  state.stats = { damageDealt: 42, combos: 5, maxChain: 3, cardsPlayed: 15, rohSummoned: 6 };
+  state.lastEvent = "Duel selesai — verdict Penjaga Gerhana dibacakan.";
   return state;
+}
+
+export function buildDraftState() {
+  const state = buildVerdictState();
+  return {
+    state,
+    guardian: state.guardian,
+    choices: draftChoicesFor(7, 2218),
+    ownedIds: ["keris-purnama", "lentera-roh"],
+  };
 }
 
 export function shotFromQuery(search) {
   const q = new URLSearchParams(search);
   const shot = q.get("shot");
-  return ["cover", "title", "codex", "verdict"].includes(shot) ? shot : null;
+  return ["cover", "title", "codex", "verdict", "draft"].includes(shot) ? shot : null;
 }
-
-export { endTurn };
