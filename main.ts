@@ -6,18 +6,20 @@
 // dibaca judge — memakai buildDossier dari vendor/makefun-game.ts (salinan kit,
 // tidak diubah).
 //
-// Senja Duel v3: duel kartu roh senja nusantara melawan 9 Penjaga Senja. 96 kartu
-// bernama dalam 8 keluarga x 12 (Roh Api, Roh Air, Roh Bulan, Mantra, Pusaka,
-// Pusaka Langka, Medan, Roh Arsip), kombo Rantai Mantra + Gema Arsip, 11 jenis
-// niat Penjaga yang selalu terbaca, countdown Sisa Senja, draft Pusaka antar-duel
-// campaign (pilih 1 dari 3, kolam 26), mode Endless Senja / Daily Senja /
-// Ascension 0-III, fase senja berganti tiap giliran, Kitab Senja (codex 96 kartu
-// + 16 sinergi berating + deck viewer), layar menang dan kalah dengan verdict
-// naratif khas tiap Penjaga, rincian skor per baris, dan replay log.
+// Senja Duel v4: duel kartu roh senja nusantara melawan 9 Penjaga Senja. 120
+// kartu bernama dalam 10 keluarga x 12 (Roh Api, Roh Air, Roh Bulan, Mantra,
+// Pusaka, Pusaka Langka, Medan, Roh Arsip, Roh Angin, Roh Tanah), kombo Rantai
+// Mantra + Gema Arsip, Terbang & Hembusan Angin, Akar Tanah, 11 jenis niat
+// Penjaga yang selalu terbaca, countdown Sisa Senja, draft Pusaka antar-duel
+// campaign (pilih 1 dari 3, kolam 30), mode Endless Senja / Daily Senja /
+// Ascension 0-III, fase senja berganti tiap giliran, Kitab Senja (codex 120
+// kartu + 20 sinergi berating + deck viewer), layar menang dan kalah dengan
+// verdict naratif khas tiap Penjaga, rincian skor per baris, dan replay log.
 //
 // Main lokal: `node serve.ts` lalu buka http://localhost:8080.
 // Screenshot resmi: ?shot=cover | title | codex | verdict | draft (lihat shots.json).
-// Cover v3: Raja Senja Ascension II, Rantai x4 + Gema Arsip, Sisa Senja 7/12.
+// Cover v4: Raja Senja Ascension II, Rantai x4 + Gema Arsip, Sisa Senja 7/12
+// (komposisi sama dengan v3; panel kalah verdict kini berakhir KALAH).
 // Di luar grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
