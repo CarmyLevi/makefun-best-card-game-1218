@@ -6,14 +6,16 @@
 // dibaca judge — memakai buildDossier dari vendor/makefun-game.ts (salinan kit,
 // tidak diubah).
 //
-// Senja Duel: duel kartu roh senja nusantara melawan 5 Penjaga Senja. 36 kartu
-// bernama dalam 5 keluarga (Roh Api, Roh Air, Mantra, Pusaka, Medan), kombo
-// Rantai Mantra, niat Penjaga yang selalu terbaca sebelum gilirannya, fase senja
-// berganti tiap giliran, Kitab Senja (codex 36 kartu), layar menang dan kalah
-// dengan verdict naratif.
+// Senja Duel v2: duel kartu roh senja nusantara melawan 9 Penjaga Senja. 84 kartu
+// bernama dalam 7 keluarga x 12 (Roh Api, Roh Air, Roh Bulan, Mantra, Pusaka,
+// Pusaka Langka, Medan), kombo Rantai Mantra, 10 jenis niat Penjaga yang selalu
+// terbaca, countdown Sisa Senja 12 giliran, draft Pusaka antar-duel campaign
+// (pilih 1 dari 3), fase senja berganti tiap giliran, Kitab Senja (codex 84 kartu
+// + 12 sinergi berating + deck viewer), layar menang dan kalah dengan verdict
+// naratif khas tiap Penjaga.
 //
 // Main lokal: `node serve.ts` lalu buka http://localhost:8080.
-// Screenshot resmi: ?shot=cover | title | codex | verdict (lihat shots.json).
+// Screenshot resmi: ?shot=cover | title | codex | verdict | draft (lihat shots.json).
 // Di luar grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
