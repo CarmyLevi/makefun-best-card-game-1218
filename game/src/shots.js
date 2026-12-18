@@ -1,9 +1,11 @@
-// Senja Duel v4 — mode shot deterministik untuk screenshot 1280x800.
+// Senja Duel v5 — mode shot deterministik untuk screenshot 1280x800.
 // ?shot=cover | title | codex | verdict | draft — keadaan dibangun tetap agar render identik.
 // Cover adalah prioritas final-heat: satu frame membuktikan game lengkap —
 // meja 3 lawan 3, Rantai x4 + Gema Arsip menyala, Ascension II, skor
-// berjalan, kondisi menang/kalah, Sisa Senja terbaca. Komposisi cover v4
-// sama persis dengan v3 yang kuat; katalog 120 kartu tampil di judul/codex.
+// berjalan, kondisi menang/kalah, Sisa Senja terbaca. Cover v5 menutup
+// kelemahan v4: keluarga baru kini tampil di meja cover itu sendiri —
+// Elang Senja (Roh Angin, Terbang) dan Pohon Senja (Roh Tanah, Akar) di
+// sisi pemain, dibangun lewat playCard asli dari dek pemain (bukan mock).
 
 import { newDuel, playCard } from "./duel-engine.js";
 import { draftChoicesFor } from "./cards-senja.js";
@@ -30,13 +32,16 @@ export function buildCoverState() {
   const state = newDuel({ guardianIndex: 8, seed: 2218, ascension: 2, bonusPusakaIds: ["keris-purnama", "lentera-fajar"] });
   state.turn = 6; // Sisa Senja = 7 dari 12
   state.phase = { name: "Senja Merah", note: "Api +1 Serang" };
-  forceHand(state, ["medan-gerhana", "mantra-bara", "pustakawan-senja", "penyu-senja", "tari-bara", "mantra-rantai", "gema-mantra"]);
+  // Meja pemain v5: Pustakawan Senja (Arsip) + Elang Senja (Angin, Terbang)
+  // + Pohon Senja (Tanah, Akar) — tiga keluarga berbeda dalam satu frame,
+  // semuanya kartu dek pemain asli yang dimainkan lewat mesin duel.
+  forceHand(state, ["medan-gerhana", "mantra-bara", "pustakawan-senja", "elang-senja", "pohon-senja", "mantra-rantai", "gema-mantra"]);
   state.player.energy = 20;
   playCard(state, instOf(state, "medan-gerhana").uid);
   playCard(state, instOf(state, "mantra-bara").uid);
   playCard(state, instOf(state, "pustakawan-senja").uid); // Mantra Bara kembali dari arsip buangan
-  playCard(state, instOf(state, "penyu-senja").uid);
-  playCard(state, instOf(state, "tari-bara").uid);
+  playCard(state, instOf(state, "elang-senja").uid); // Roh Angin: Terbang + Angin Pulang
+  playCard(state, instOf(state, "pohon-senja").uid); // Roh Tanah: Akar 1 + benteng Perisai
   playCard(state, instOf(state, "mantra-bara").uid); // Rantai x2
   playCard(state, instOf(state, "mantra-rantai").uid); // Rantai x3
   playCard(state, instOf(state, "gema-mantra").uid); // Gema Arsip + Rantai x4
@@ -53,15 +58,15 @@ export function buildCoverState() {
   state.player.hp = 24;
   state.player.shield = 4;
   state.player.board.forEach((r) => { r.sick = false; });
-  const penyu = state.player.board.find((r) => r.cardId === "penyu-senja");
-  if (penyu) penyu.damageTaken = 2;
+  const pohon = state.player.board.find((r) => r.cardId === "pohon-senja");
+  if (pohon) pohon.damageTaken = 2; // Pohon Senja sudah menahan serangan — Akar-nya bekerja
   forceHand(state, ["naga-senja", "mantra-gerhana", "mantra-senja-akhir", "arsiparis-agung", "bara-kecil"]);
   state.player.hand = state.player.hand.slice(0, 5);
   state.player.energy = 6;
   state.player.maxEnergy = 7;
-  state.log.push("Raja Senja memanggil Naga Senja dan Ratu Purnama.");
+  state.log.push("Elang Senja terbang di atas Pohon Senja; Raja Senja memanggil Naga Senja dan Ratu Purnama.");
   state.log.push("Rantai Mantra x4 MENYALA! Gema Arsip berdentang 6 damage.");
-  state.lastEvent = "Rantai x4 + Gema Arsip! Niat Gerhana terbaca — umpan terpasang, Mantra Gerhana siap.";
+  state.lastEvent = "Rantai x4 + Gema Arsip! Elang Terbang siap, Akar Pohon menjaga — niat Gerhana terbaca, Mantra Gerhana siap.";
   state.stats = { damageDealt: 33, combos: 6, maxChain: 4, cardsPlayed: 11, rohSummoned: 3, echoes: 1 };
   return state;
 }

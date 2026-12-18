@@ -1,8 +1,10 @@
-// Senja Duel v4 — gambar meja: kartu berbentuk per keluarga (10 keluarga),
+// Senja Duel v5 — gambar meja: kartu berbentuk per keluarga (10 keluarga),
 // tangan kedua pihak, niat Penjaga, nyawa + skor besar, countdown Sisa
 // Senja, chip mode (Campaign/Endless/Daily/Ascension), draft Pusaka, Kitab
 // Senja 120 kartu, akhir duel dengan rincian skor dan replay log. Semua teks
 // kartu dibuat besar dan kontras agar terbaca saat diperkecil di contact sheet.
+// v5: badge mekanik keluarga di slot meja (Terbang/Akar/Gema terbaca sekilas),
+// Galeri 10 Keluarga di pandangan pertama Kitab Senja, tangga 9 Penjaga di judul.
 
 import { CARDS, FAMILIES, GUARDIANS, SYNERGIES, PLAYER_DECK_IDS, CARD_BY_ID } from "./cards-senja.js";
 import { cardOf, effectiveAtk, currentHp, effectiveCost, canPlay, intentInfo, verdictFor, sisaSenja, sisaSenjaFraction, MAX_TURNS, BOARD_SLOTS } from "./duel-engine.js";
@@ -29,6 +31,17 @@ export function cardFaceHTML(card, { cost = null, atk = null, hp = null, small =
   </div>`;
 }
 
+// Badge mekanik keluarga: kata kunci yang menentukan cara roh itu dimainkan,
+// ditampilkan besar di slot meja agar terbaca sekilas (termasuk di contact
+// sheet). Terbang = tanpa serangan balik; Akar = membalas penyerang.
+function mechanicBadgeHTML(card) {
+  if (card.flying) return `<span class="mech-badge mech-angin" title="Terbang: menyerang roh lawan tanpa menerima serangan balik">༄ TERBANG</span>`;
+  if (card.thorns) return `<span class="mech-badge mech-tanah" title="Akar: penyerang roh ini menerima ${card.thorns} damage">⛰ AKAR ${card.thorns}</span>`;
+  if (card.family === "arsip") return `<span class="mech-badge mech-arsip" title="Arsip: gema mantra dan mantra buangan kembali ke tangan">❖ GEMA</span>`;
+  if (card.swift) return `<span class="mech-badge mech-gesit" title="Gesit: boleh menyerang di giliran dimainkan">⚡ GESIT</span>`;
+  return "";
+}
+
 function boardSlotHTML(state, inst, side, selectedUid) {
   if (!inst) return `<div class="slot empty"><span>Slot kosong</span></div>`;
   const card = cardOf(inst);
@@ -38,6 +51,7 @@ function boardSlotHTML(state, inst, side, selectedUid) {
   return `
   <button class="slot filled ${ready ? "ready" : ""} ${selectedUid === inst.uid ? "selected" : ""}" data-board-uid="${inst.uid}" data-side="${side}" title="${esc(card.name)} — Serang ${atk}, Nyawa ${hp}">
     ${cardFaceHTML(card, { atk, hp, small: true })}
+    ${mechanicBadgeHTML(card)}
     ${inst.sick ? `<span class="slot-badge">Baru turun</span>` : ready ? `<span class="slot-badge ready-badge">Siap serang — klik</span>` : ""}
   </button>`;
 }
@@ -176,11 +190,14 @@ export function renderTitle(root, ui, handlers) {
       </div>
     </div>
     <div class="campaign" aria-label="Pilih Penjaga (campaign bertingkat)">
-      <h2>Campaign — 9 Penjaga Senja · Menang = Draft 1 dari 3 Pusaka (30 di kolam)</h2>
+      <h2>Campaign — Tangga 9 Penjaga Senja · Menang = Draft 1 dari 3 Pusaka (30 di kolam)</h2>
+      <div class="guardian-ladder" aria-label="Tangga progres campaign dari Penjaga I sampai Raja Senja IX">
+        ${GUARDIANS.map((g, i) => `<span class="ladder-step ${ui.guardianIndex === i ? "chosen" : ""}"><strong>${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][i]}</strong> ${esc(g.name.replace("Penjaga ", ""))} <em>♥${g.hp + asc.hpBonus}</em></span>${i < GUARDIANS.length - 1 ? `<span class="ladder-arrow" aria-hidden="true">▸</span>` : ""}`).join("")}
+      </div>
       <div class="guardian-grid nine">
         ${GUARDIANS.map((g, i) => `
         <button class="guardian-card ${ui.guardianIndex === i ? "chosen" : ""}" data-guardian="${i}">
-          <strong>${esc(g.name)}</strong><span>${esc(g.title)}</span><span class="g-hp">♥ ${g.hp + asc.hpBonus}${asc.hpBonus ? ` (+${asc.hpBonus})` : ""}</span><span class="g-style">${esc(g.style)}</span>
+          <strong>${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][i]} · ${esc(g.name)}</strong><span>${esc(g.title)}</span><span class="g-hp">♥ ${g.hp + asc.hpBonus}${asc.hpBonus ? ` (+${asc.hpBonus})` : ""}</span><span class="g-style">${esc(g.style)}</span>
         </button>`).join("")}
       </div>
     </div>
@@ -242,6 +259,20 @@ function deckViewerHTML() {
   </section>`;
 }
 
+// Galeri 10 Keluarga: peta satu pandangan ke seluruh katalog — nama tiap
+// keluarga, jumlah kartu, dan kata kunci mekaniknya. Ditampilkan di
+// pandangan pertama Kitab Senja bersama panel sinergi, agar kedalaman
+// katalog terbaca sebelum menggulir slip kartu satu per satu.
+function familyGalleryHTML(byFamily) {
+  return `
+  <section class="family-gallery" aria-label="Galeri 10 Keluarga: peta katalog 120 kartu">
+    <h2>Galeri 10 Keluarga — 120 Kartu (12 per Keluarga)</h2>
+    <div class="family-grid">
+      ${byFamily.map(({ fam, cards }) => `<article class="family-chip" style="--fam:${fam.color}"><strong>${fam.icon} ${esc(fam.name)}</strong><span class="family-count">${cards.length} kartu</span><span class="family-keyword">${esc(fam.keyword ?? fam.note)}</span></article>`).join("")}
+    </div>
+  </section>`;
+}
+
 export function renderCodex(root, handlers) {
   const byFamily = Object.entries(FAMILIES).map(([key, fam]) => ({
     fam,
@@ -254,6 +285,7 @@ export function renderCodex(root, handlers) {
       <p><strong>120 kartu bernama · 10 keluarga × 12 · 20 sinergi bernama · dek pemain 30 kartu · 30 pusaka draft.</strong> Slip di bawah sama persis dengan kartu di meja — tiap keluarga dibedakan warna DAN bentuk.</p>
       <button class="btn primary" data-action="back">◂ Kembali</button>
     </header>
+    ${familyGalleryHTML(byFamily)}
     <section class="synergy-panel top">
       <h2>20 Sinergi Bernama — Rating Kekuatan</h2>
       <div class="synergy-grid">
@@ -323,6 +355,7 @@ export function renderVerdictShowcase(root, state, handlers) {
   // Panel kalah punya log-nya sendiri: baris bersama dipertahankan sampai
   // Rantai x4 menyala, lalu duel berakhir kalah (Raja tersisa 4 nyawa,
   // skor 795 = rincian panel kalah) — bukan log kemenangan yang sama.
+  // Koherensi ini dipertahankan persis di v5 (tidak diubah selain versi).
   const lossLog = [
     ...state.log.slice(0, -2),
     "Niat Gerhana Raja Senja: roh terkuatmu hancur, mejamu kosong.",

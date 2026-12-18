@@ -1,4 +1,4 @@
-// Senja Duel v4 — katalog kartu "Kitab Senja".
+// Senja Duel v5 — katalog kartu "Kitab Senja".
 // 120 kartu unik dalam 10 keluarga x 12: Roh Api, Roh Air, Roh Bulan, Mantra,
 // Pusaka, Pusaka Langka, Medan, Roh Arsip (gema mantra, mantra dari buangan
 // kembali ke tangan), dan dua keluarga baru v4: Roh Angin (Terbang — tanpa
@@ -7,18 +7,21 @@
 // membesar bersama roh Tanah lain). Setiap kartu punya nama deskriptif,
 // biaya Cahaya, Serang/Nyawa atau efek terbaca, tag sinergi, rating kekuatan,
 // dan baris rasa. Mode Campaign/Endless/Daily/Ascension ada di modes-senja.js.
+// v5: katalog dipertahankan 120 kartu; tiap keluarga kini punya kata kunci
+// mekanik pendek (keyword) untuk Galeri 10 Keluarga di Kitab Senja, dan
+// Roh Angin + Roh Tanah tampil di meja cover (lihat shots.js).
 
 export const FAMILIES = {
-  api:    { name: "Roh Api",       icon: "◆", color: "#ff7a3c", note: "Serang besar, nyawa tipis", shape: "api" },
-  air:    { name: "Roh Air",       icon: "●", color: "#39c2d7", note: "Tahan lama, menyembuhkan", shape: "air" },
-  bulan:  { name: "Roh Bulan",     icon: "☾", color: "#b8c7ff", note: "Kutuk, cermin, serangan balik", shape: "bulan" },
-  mantra: { name: "Mantra",        icon: "✦", color: "#c792ff", note: "Efek seketika, rantai kombo", shape: "mantra" },
-  pusaka: { name: "Pusaka",        icon: "▲", color: "#ffd166", note: "Bonus pasif sepanjang duel", shape: "pusaka" },
-  langka: { name: "Pusaka Langka", icon: "★", color: "#ff9de2", note: "Pasif langka hasil draft antar-duel", shape: "langka" },
-  medan:  { name: "Medan",         icon: "■", color: "#7ee08a", note: "Mengubah aturan meja", shape: "medan" },
-  arsip:  { name: "Roh Arsip",     icon: "❖", color: "#f2e3a1", note: "Gema mantra, arsip buangan hidup lagi", shape: "arsip" },
-  angin:  { name: "Roh Angin",     icon: "༄", color: "#a8e6ff", note: "Terbang, hembusan, pulang sesudah menyerang", shape: "angin" },
-  tanah:  { name: "Roh Tanah",     icon: "⛰", color: "#c98a4b", note: "Akar membalas penyerang, benteng bernyawa tebal", shape: "tanah" },
+  api:    { name: "Roh Api",       icon: "◆", color: "#ff7a3c", note: "Serang besar, nyawa tipis", keyword: "Serang besar", shape: "api" },
+  air:    { name: "Roh Air",       icon: "●", color: "#39c2d7", note: "Tahan lama, menyembuhkan", keyword: "Sembuh & tahan", shape: "air" },
+  bulan:  { name: "Roh Bulan",     icon: "☾", color: "#b8c7ff", note: "Kutuk, cermin, serangan balik", keyword: "Kutuk & cermin", shape: "bulan" },
+  mantra: { name: "Mantra",        icon: "✦", color: "#c792ff", note: "Efek seketika, rantai kombo", keyword: "Rantai kombo", shape: "mantra" },
+  pusaka: { name: "Pusaka",        icon: "▲", color: "#ffd166", note: "Bonus pasif sepanjang duel", keyword: "Pasif duel", shape: "pusaka" },
+  langka: { name: "Pusaka Langka", icon: "★", color: "#ff9de2", note: "Pasif langka hasil draft antar-duel", keyword: "Draft ★ langka", shape: "langka" },
+  medan:  { name: "Medan",         icon: "■", color: "#7ee08a", note: "Mengubah aturan meja", keyword: "Ubah aturan meja", shape: "medan" },
+  arsip:  { name: "Roh Arsip",     icon: "❖", color: "#f2e3a1", note: "Gema mantra, arsip buangan hidup lagi", keyword: "Gema arsip", shape: "arsip" },
+  angin:  { name: "Roh Angin",     icon: "༄", color: "#a8e6ff", note: "Terbang, hembusan, pulang sesudah menyerang", keyword: "Terbang & hembusan", shape: "angin" },
+  tanah:  { name: "Roh Tanah",     icon: "⛰", color: "#c98a4b", note: "Akar membalas penyerang, benteng bernyawa tebal", keyword: "Akar & benteng", shape: "tanah" },
 };
 
 // kind: "roh" | "mantra" | "pusaka" | "medan". power: rating 1-5 untuk Kitab Senja.

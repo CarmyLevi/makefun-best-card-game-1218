@@ -1,6 +1,7 @@
-// Senja Duel v4 — pengikat utama: judul bermode (Campaign 9 Penjaga, Endless
-// Senja, Daily Senja seed harian, Ascension 0-III), meja duel, draft Pusaka
-// antar-duel, Kitab Senja 120 kartu, akhir duel dengan rincian skor + replay.
+// Senja Duel v5 — pengikat utama: judul bermode (Campaign tangga 9 Penjaga,
+// Endless Senja, Daily Senja seed harian, Ascension 0-III), meja duel dengan
+// badge mekanik keluarga, draft Pusaka antar-duel, Kitab Senja 120 kartu
+// ber-Galeri 10 Keluarga, akhir duel dengan rincian skor + replay.
 // Keyboard: 1-8 mainkan kartu tangan · Enter akhiri giliran · C kitab · Esc judul.
 
 import { newDuel, playCard, attackWith, endTurn, cardOf } from "./duel-engine.js";
@@ -124,7 +125,7 @@ function showCodex() {
   renderCodex(root, {
     back() { if (ui.returnTo === "duel" && state) showDuel(); else if (ui.returnTo === "end" && state) showEnd(); else showTitle(); },
   });
-  announce("Kitab Senja — 120 kartu bernama, 20 sinergi berating, deck viewer 30 kartu.");
+  announce("Kitab Senja — Galeri 10 Keluarga, 120 kartu bernama, 20 sinergi berating, deck viewer 30 kartu.");
 }
 
 // Draft antar-duel: setelah menang campaign, pilih 1 dari 3 Pusaka. Setelah

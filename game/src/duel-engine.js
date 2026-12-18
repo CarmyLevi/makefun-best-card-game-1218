@@ -1,14 +1,15 @@
-// Senja Duel v4 — mesin duel: giliran, Cahaya, kombo rantai, gema Arsip,
+// Senja Duel v5 — mesin duel: giliran, Cahaya, kombo rantai, gema Arsip,
 // Terbang & Hembusan Angin, Akar Tanah, niat Penjaga yang terbaca (11 jenis),
 // countdown Sisa Senja, pusaka draft campaign, Ascension & Endless
 // (modes-senja.js). Semua aturan murni di sini; render-table.js hanya
-// menggambar keadaan.
+// menggambar keadaan. Aturan tidak berubah di v5 — cover v5 hanya memainkan
+// kartu Angin/Tanah yang sudah terimplementasi sejak v4 lewat mesin ini.
 
 import { CARD_BY_ID, PLAYER_DECK_IDS, GUARDIANS, phaseForTurn } from "./cards-senja.js";
 import { mulberry32, shuffleWith } from "./random-senja.js";
 import { ascensionFor, endlessHpBonus, scoreBreakdown } from "./modes-senja.js";
 
-export const BOARD_SLOTS = 3;
+export const BOARD_SLOTS = 3; // meja 3 lawan 3 — cover v5: Arsip + Angin + Tanah di sisi pemain
 export const PLAYER_MAX_HP = 30;
 export const MAX_TURNS = 12; // Sisa Senja: duel harus selesai dalam 12 giliran.
 
