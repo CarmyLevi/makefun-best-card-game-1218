@@ -1,8 +1,9 @@
-// Senja Duel v3 — mode shot deterministik untuk screenshot 1280x800.
+// Senja Duel v4 — mode shot deterministik untuk screenshot 1280x800.
 // ?shot=cover | title | codex | verdict | draft — keadaan dibangun tetap agar render identik.
 // Cover adalah prioritas final-heat: satu frame membuktikan game lengkap —
-// meja 3 lawan 3, tujuh keluarga terlihat, Rantai x4 + Gema Arsip menyala,
-// Ascension II, skor berjalan, kondisi menang/kalah, Sisa Senja terbaca.
+// meja 3 lawan 3, Rantai x4 + Gema Arsip menyala, Ascension II, skor
+// berjalan, kondisi menang/kalah, Sisa Senja terbaca. Komposisi cover v4
+// sama persis dengan v3 yang kuat; katalog 120 kartu tampil di judul/codex.
 
 import { newDuel, playCard } from "./duel-engine.js";
 import { draftChoicesFor } from "./cards-senja.js";

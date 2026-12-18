@@ -1,4 +1,4 @@
-// Senja Duel v3 — mode permainan di luar satu duel: tingkatan Ascension,
+// Senja Duel v4 — mode permainan di luar satu duel: tingkatan Ascension,
 // seed Daily Senja, putaran Endless Senja, rincian skor, dan ringkasan run
 // (replay log). Semua fungsi murni dan deterministik agar duel, screenshot,
 // dan test lokal bisa direproduksi persis.
@@ -79,7 +79,8 @@ export function runSummary(state) {
 }
 
 // Replay log: baris-baris terakhir catatan duel, bernomor, untuk dibaca ulang
-// di layar akhir duel. Log penuh disimpan mesin duel (maks 40 baris).
+// di layar akhir duel. Log penuh disimpan mesin duel (maks 40 baris). Panel
+// menang dan kalah masing-masing membaca log keadaannya sendiri (v4).
 export function replayLines(state, count = 8) {
   const lines = state.log.slice(-count);
   const start = state.log.length - lines.length + 1;

@@ -1,7 +1,8 @@
-// Senja Duel v3 — mesin duel: giliran, Cahaya, kombo rantai, gema Arsip,
-// niat Penjaga yang terbaca (11 jenis), countdown Sisa Senja, pusaka draft
-// campaign, Ascension & Endless (modes-senja.js). Semua aturan murni di sini;
-// render-table.js hanya menggambar keadaan.
+// Senja Duel v4 — mesin duel: giliran, Cahaya, kombo rantai, gema Arsip,
+// Terbang & Hembusan Angin, Akar Tanah, niat Penjaga yang terbaca (11 jenis),
+// countdown Sisa Senja, pusaka draft campaign, Ascension & Endless
+// (modes-senja.js). Semua aturan murni di sini; render-table.js hanya
+// menggambar keadaan.
 
 import { CARD_BY_ID, PLAYER_DECK_IDS, GUARDIANS, phaseForTurn } from "./cards-senja.js";
 import { mulberry32, shuffleWith } from "./random-senja.js";
@@ -129,6 +130,14 @@ export function effectiveAtk(state, inst, side) {
     if (side === "player") atk += passiveSum(state, "arsipAtk");
     atk += fieldFx(state, "arsipAtkAll");
   }
+  if (card.family === "angin" || card.tags.includes("angin")) {
+    if (side === "player") atk += passiveSum(state, "anginAtk");
+    atk += fieldFx(state, "anginAtkAll");
+  }
+  if (card.family === "tanah" || card.tags.includes("tanah")) {
+    if (side === "player") atk += passiveSum(state, "tanahAtk");
+    atk += fieldFx(state, "tanahAtkAll");
+  }
   if (card.tags.includes("agung")) atk += fieldFx(state, "agungAtkAll");
   if (side === "player" && card.combo?.ifMantraThisTurn && state.mantraThisTurn > 0) atk += card.combo.ifMantraThisTurn.atk;
   return Math.max(0, atk);
@@ -142,7 +151,29 @@ export function effectiveMaxHp(state, inst, side) {
     hp += fieldFx(state, "airHpAll");
     if (state.phase.name === "Ambang Malam") hp += 1;
   }
+  if (card.family === "tanah" || card.tags.includes("tanah")) {
+    if (side === "player") hp += passiveSum(state, "tanahHp");
+    hp += fieldFx(state, "tanahHpAll");
+  }
   return hp;
+}
+
+// Terbang (Roh Angin): tidak menerima serangan balik saat menyerang roh
+// lawan, dan roh lawan menyerang roh non-Terbang dulu.
+export function isFlying(inst) {
+  return Boolean(cardOf(inst).flying);
+}
+
+// Akar (Roh Tanah): damage balasan ke penyerang setiap kali roh ini diserang
+// roh lawan; ditambah bonus Akar dari Pusaka/Medan Tanah yang aktif.
+export function thornsOf(state, inst, side) {
+  const card = cardOf(inst);
+  let thorns = card.thorns ?? 0;
+  if (thorns > 0) {
+    if (side === "player") thorns += passiveSum(state, "thornsBonus");
+    thorns += fieldFx(state, "thornsAll");
+  }
+  return thorns;
 }
 
 export function currentHp(state, inst, side) {
@@ -316,6 +347,40 @@ function applyOnPlay(state, card) {
     const target = weakest(state.player.board, state, "player");
     if (target) { target.atkBonus += fx.buffWeakestOwnAtk; logLine(state, `${card.name}: ${cardOf(target).name} +${fx.buffWeakestOwnAtk} Serang.`); }
   }
+  if (fx.debuffStrongestFoeAtk) debuffStrongestFoe(state, fx.debuffStrongestFoeAtk, card.name);
+  if (fx.stunStrongestFoeRoh) stunStrongestFoe(state, card.name);
+  if (fx.shieldPerTanah) {
+    const tanahCount = state.player.board.filter((r) => cardOf(r).family === "tanah").length;
+    const gained = fx.shieldPerTanah * tanahCount;
+    state.player.shield += gained;
+    logLine(state, `${card.name}: benteng akar — Perisai +${gained} (${tanahCount} roh Tanah di meja).`);
+  }
+  if (fx.buffTanahHp) buffOwnTanah(state, fx.buffTanahHp, card.name);
+}
+
+// Hembusan Angin: roh lawan terkuat kehilangan Serang (permanen duel ini).
+function debuffStrongestFoe(state, amount, why) {
+  const target = strongest(state.foe.board, state, "foe");
+  if (!target) { logLine(state, `${why}: tidak ada roh lawan untuk dihembus.`); return; }
+  target.atkBonus -= amount;
+  logLine(state, `${why}: Hembusan — ${cardOf(target).name} -${amount} Serang (sekarang ${effectiveAtk(state, target, "foe")}).`);
+}
+
+// Pusaran Angin: roh lawan terkuat tertahan — melewatkan serangan giliran depan.
+function stunStrongestFoe(state, why) {
+  const target = strongest(state.foe.board, state, "foe");
+  if (!target) { logLine(state, `${why}: tidak ada roh lawan untuk ditahan.`); return; }
+  target.stunned = true;
+  logLine(state, `${why}: Pusaran — ${cardOf(target).name} tertahan, tidak menyerang giliran depan.`);
+}
+
+// Benteng Tanah: semua roh Tanah pemain +Nyawa (hpBonus permanen duel ini).
+function buffOwnTanah(state, amount, why) {
+  let buffed = 0;
+  for (const r of state.player.board) {
+    if (cardOf(r).family === "tanah") { r.hpBonus += amount; buffed++; }
+  }
+  logLine(state, `${why}: ${buffed} roh Tanahmu +${amount} Nyawa.`);
 }
 
 function applySpell(state, card, chain) {
@@ -365,6 +430,21 @@ function applySpell(state, card, chain) {
     for (const r of state.player.board) r.atkBonus += s.buffOwnRohAtkThisTurn;
     logLine(state, `${card.name}: rohmu +${s.buffOwnRohAtkThisTurn} Serang.`);
   }
+  if (s.debuffStrongestFoeAtk) debuffStrongestFoe(state, s.debuffStrongestFoeAtk, card.name);
+  if (s.stunStrongestFoeRoh) stunStrongestFoe(state, card.name);
+  if (s.buffOwnTanahHp) buffOwnTanah(state, s.buffOwnTanahHp, card.name);
+  if (s.returnWeakestOwnRohToHand) {
+    const target = weakest(state.player.board, state, "player");
+    if (target && state.player.hand.length < 8) {
+      state.player.board.splice(state.player.board.indexOf(target), 1);
+      target.damageTaken = 0;
+      target.sick = true;
+      target.attackedThisTurn = false;
+      state.player.hand.push(target);
+      state.stats.combos++;
+      logLine(state, `${card.name}: Angin Pulang — ${cardOf(target).name} kembali ke tanganmu, siap turun lagi.`);
+    } else logLine(state, `${card.name}: tidak ada rohmu di meja untuk dipulangkan.`);
+  }
 }
 
 export function attackWith(state, uid, targetUid = null) {
@@ -380,9 +460,36 @@ export function attackWith(state, uid, targetUid = null) {
     const back = effectiveAtk(state, target, "foe");
     logLine(state, `${cardOf(inst).name} menyerang ${cardOf(target).name} (${atk} vs ${back}).`);
     damageRoh(state, state.foe.board, target, atk, "foe");
-    if (state.player.board.includes(inst)) damageRoh(state, state.player.board, inst, back, "player");
+    // Akar Tanah lawan membalas penyerangnya.
+    const foeThorns = thornsOf(state, target, "foe");
+    if (foeThorns > 0 && state.player.board.includes(inst)) {
+      logLine(state, `Akar ${cardOf(target).name} membalas ${foeThorns} damage.`);
+      damageRoh(state, state.player.board, inst, foeThorns, "player");
+    }
+    // Terbang: roh Angin menyerang dari langit — tanpa serangan balik.
+    if (isFlying(inst)) {
+      logLine(state, `${cardOf(inst).name} terbang tinggi — tanpa serangan balik.`);
+    } else if (state.player.board.includes(inst)) {
+      damageRoh(state, state.player.board, inst, back, "player");
+      // Akar roh Tanahmu membalas roh lawan yang menyerang balik.
+      const myThorns = thornsOf(state, inst, "player");
+      if (myThorns > 0 && state.foe.board.includes(target)) {
+        logLine(state, `Akar ${cardOf(inst).name} membalas ${myThorns} damage.`);
+        damageRoh(state, state.foe.board, target, myThorns, "foe");
+      }
+    }
   } else {
     damageFoe(state, atk, `${cardOf(inst).name} menyerang Penjaga`);
+  }
+  // Angin Pulang: roh kembali ke tangan sesudah menyerang (bila masih hidup).
+  if (cardOf(inst).returnAfterAttack && state.player.board.includes(inst) && !state.over) {
+    state.player.board.splice(state.player.board.indexOf(inst), 1);
+    inst.damageTaken = 0;
+    inst.sick = true;
+    inst.attackedThisTurn = false;
+    if (state.player.hand.length < 8) state.player.hand.push(inst);
+    state.stats.combos++;
+    logLine(state, `Angin Pulang: ${cardOf(inst).name} kembali ke tanganmu sesudah menyerang.`);
   }
   state.lastEvent = `${cardOf(inst).name} menyerang!`;
   return { ok: true };
@@ -453,12 +560,30 @@ export function endTurn(state) {
   for (const roh of [...state.foe.board]) {
     if (state.over) break;
     if (roh.sick) { roh.sick = false; continue; }
+    if (roh.stunned) {
+      roh.stunned = false;
+      logLine(state, `${cardOf(roh).name} tertahan pusaran angin — melewatkan serangan.`);
+      continue;
+    }
     const atk = effectiveAtk(state, roh, "foe") + (intent === "serang-besar" ? 2 : 0) + (state.foe.charge ?? 0);
-    const target = weakest(state.player.board, state, "player");
+    // Terbang: roh lawan menyerang roh non-Terbang dulu; roh Terbang hanya
+    // diserang bila ia satu-satunya roh di mejamu.
+    const grounded = state.player.board.filter((r) => !isFlying(r));
+    const target = weakest(grounded.length ? grounded : state.player.board, state, "player");
     if (target && intent !== "serang-besar") {
       logLine(state, `${cardOf(roh).name} menyerang ${cardOf(target).name} (${atk}).`);
       damageRoh(state, state.player.board, target, atk, "player");
-      if (state.foe.board.includes(roh)) damageRoh(state, state.foe.board, roh, effectiveAtk(state, target, "player"), "foe");
+      // Akar Tanah membalas penyerangnya, di luar serangan balik biasa.
+      const targetThorns = thornsOf(state, target, "player");
+      if (targetThorns > 0 && state.foe.board.includes(roh)) {
+        logLine(state, `Akar ${cardOf(target).name} membalas ${targetThorns} damage ke ${cardOf(roh).name}.`);
+        damageRoh(state, state.foe.board, roh, targetThorns, "foe");
+      }
+      if (state.foe.board.includes(roh)) {
+        // Roh Terbang lawan menyerang tanpa menerima serangan balik.
+        if (isFlying(roh)) logLine(state, `${cardOf(roh).name} terbang tinggi — tanpa serangan balik.`);
+        else damageRoh(state, state.foe.board, roh, effectiveAtk(state, target, "player"), "foe");
+      }
     } else {
       damagePlayer(state, atk, cardOf(roh).name);
     }

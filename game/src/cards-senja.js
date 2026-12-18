@@ -1,7 +1,10 @@
-// Senja Duel v3 — katalog kartu "Kitab Senja".
-// 96 kartu unik dalam 8 keluarga x 12: Roh Api, Roh Air, Roh Bulan, Mantra,
-// Pusaka, Pusaka Langka, Medan, dan keluarga baru Roh Arsip (gema mantra,
-// mantra dari buangan kembali ke tangan). Setiap kartu punya nama deskriptif,
+// Senja Duel v4 — katalog kartu "Kitab Senja".
+// 120 kartu unik dalam 10 keluarga x 12: Roh Api, Roh Air, Roh Bulan, Mantra,
+// Pusaka, Pusaka Langka, Medan, Roh Arsip (gema mantra, mantra dari buangan
+// kembali ke tangan), dan dua keluarga baru v4: Roh Angin (Terbang — tanpa
+// serangan balik, Hembusan melemahkan/menahan roh lawan, Angin Pulang) dan
+// Roh Tanah (Akar — roh Tanah membalas penyerangnya, benteng Perisai yang
+// membesar bersama roh Tanah lain). Setiap kartu punya nama deskriptif,
 // biaya Cahaya, Serang/Nyawa atau efek terbaca, tag sinergi, rating kekuatan,
 // dan baris rasa. Mode Campaign/Endless/Daily/Ascension ada di modes-senja.js.
 
@@ -14,6 +17,8 @@ export const FAMILIES = {
   langka: { name: "Pusaka Langka", icon: "★", color: "#ff9de2", note: "Pasif langka hasil draft antar-duel", shape: "langka" },
   medan:  { name: "Medan",         icon: "■", color: "#7ee08a", note: "Mengubah aturan meja", shape: "medan" },
   arsip:  { name: "Roh Arsip",     icon: "❖", color: "#f2e3a1", note: "Gema mantra, arsip buangan hidup lagi", shape: "arsip" },
+  angin:  { name: "Roh Angin",     icon: "༄", color: "#a8e6ff", note: "Terbang, hembusan, pulang sesudah menyerang", shape: "angin" },
+  tanah:  { name: "Roh Tanah",     icon: "⛰", color: "#c98a4b", note: "Akar membalas penyerang, benteng bernyawa tebal", shape: "tanah" },
 };
 
 // kind: "roh" | "mantra" | "pusaka" | "medan". power: rating 1-5 untuk Kitab Senja.
@@ -129,23 +134,57 @@ export const CARDS = [
   { id: "medan-perpustakaan-agung", name: "Perpustakaan Agung", family: "arsip", kind: "medan", cost: 3, power: 5, tags: ["arsip"], text: "Medan: roh Arsip kedua pihak +1 Serang, gema +1.", flavor: "Perpustakaan ini sebesar kota senja.", field: { arsipAtkAll: 1, echoAll: 1 } },
   { id: "naskah-hilang", name: "Naskah Hilang", family: "arsip", kind: "mantra", cost: 3, power: 4, tags: ["arsip", "rantai"], text: "Tarik 2 kartu. Gema: +2 damage bila buangan ≥3.", flavor: "Naskah hilang selalu ditemukan saat dibutuhkan.", spell: { draw: 2, echoIfDiscard: { min: 3, damage: 2 } } },
   { id: "penulis-senja", name: "Penulis Senja", family: "arsip", kind: "roh", cost: 4, atk: 4, hp: 5, power: 4, tags: ["arsip"], text: "Saat dimainkan: sembuhkan 3, Mantra buangan kembali ke tangan.", flavor: "Ia menulis ulang akhir yang buruk.", onPlay: { healSelf: 3, returnMantra: 1 } },
+
+  // ---- Roh Angin (12) — keluarga baru v4: Terbang, Hembusan, Angin Pulang ----
+  // Terbang: roh Angin tidak menerima serangan balik saat menyerang roh lawan,
+  // dan roh lawan menyerang roh non-Angin dulu. Hembusan: melemahkan atau
+  // menahan roh lawan terkuat. Angin Pulang: kembali ke tangan sesudah menyerang.
+  { id: "layang-senja", name: "Burung Layang Senja", family: "angin", kind: "roh", cost: 2, atk: 3, hp: 2, power: 3, tags: ["angin"], text: "Terbang + Gesit: menyerang di giliran dimainkan, tanpa serangan balik.", flavor: "Layang-layang senja tidak pernah mendarat di tempat yang sama.", swift: true, flying: true },
+  { id: "rusa-angin", name: "Rusa Angin", family: "angin", kind: "roh", cost: 3, atk: 4, hp: 3, power: 3, tags: ["angin"], text: "Terbang: menyerang roh lawan tanpa menerima serangan balik.", flavor: "Jejak kakinya tertinggal di awan.", flying: true },
+  { id: "pusaran-daun", name: "Pusaran Daun", family: "angin", kind: "roh", cost: 2, atk: 2, hp: 3, power: 3, tags: ["angin"], text: "Saat dimainkan: Hembusan — roh lawan terkuat -1 Serang.", flavor: "Daun kering pun bisa membelokkan pedang.", onPlay: { debuffStrongestFoeAtk: 1 } },
+  { id: "elang-senja", name: "Elang Senja", family: "angin", kind: "roh", cost: 4, atk: 5, hp: 3, power: 4, tags: ["angin"], text: "Terbang + Angin Pulang: kembali ke tangan sesudah menyerang.", flavor: "Elang menyerang sekali, lalu langit menelannya lagi.", flying: true, returnAfterAttack: true },
+  { id: "kuda-angin", name: "Kuda Angin", family: "angin", kind: "roh", cost: 3, atk: 3, hp: 4, power: 4, tags: ["angin", "rantai"], text: "Terbang. Kombo: +2 Serang bila Mantra dimainkan giliran ini.", flavor: "Surainya berkibar mengikuti mantra yang diucapkan.", flying: true, combo: { ifMantraThisTurn: { atk: 2 } } },
+  { id: "naga-angin", name: "Naga Angin", family: "angin", kind: "roh", cost: 6, atk: 6, hp: 6, power: 5, tags: ["angin", "agung"], text: "Roh Agung Terbang. Saat dimainkan: roh lawan terkuat tertahan 1 giliran.", flavor: "Napasnya adalah badai yang sopan — datang, menahan, pergi.", flying: true, onPlay: { stunStrongestFoeRoh: true } },
+  { id: "mantra-hembusan", name: "Mantra Hembusan", family: "angin", kind: "mantra", cost: 2, power: 4, tags: ["angin"], text: "Hembusan: roh lawan terkuat -2 Serang. Tarik 1 kartu.", flavor: "Satu hembusan cukup untuk memadamkan obor raja.", spell: { debuffStrongestFoeAtk: 2, draw: 1 } },
+  { id: "mantra-pusaran", name: "Mantra Pusaran", family: "angin", kind: "mantra", cost: 3, power: 4, tags: ["angin", "rantai"], text: "Roh lawan terkuat tertahan 1 giliran. 2 damage ke Penjaga.", flavor: "Pusaran senja memutar langkah musuh jadi lingkaran.", spell: { stunStrongestFoeRoh: true, damageFoe: 2 } },
+  { id: "mantra-angin-pulang", name: "Mantra Angin Pulang", family: "angin", kind: "mantra", cost: 1, power: 3, tags: ["angin"], text: "Rohmu terlemah kembali ke tangan (mainkan lagi efeknya). Tarik 1 kartu.", flavor: "Angin pulang membawa rohmu pulang — untuk turun lagi.", spell: { returnWeakestOwnRohToHand: true, draw: 1 } },
+  { id: "sayap-layang", name: "Sayap Layang", family: "angin", kind: "pusaka", cost: 2, power: 4, tags: ["angin"], text: "Pasif: roh Angin-mu +1 Serang.", flavor: "Sayap ini tidak pernah lelah mengepak.", passive: { anginAtk: 1 } },
+  { id: "lonceng-angin", name: "Lonceng Angin", family: "angin", kind: "pusaka", cost: 3, power: 5, tags: ["angin", "rantai"], text: "Pasif: roh Angin +1 Serang. Mantra pertama -1 biaya.", flavor: "Dentingnya terdengar sebelum angin tiba.", passive: { anginAtk: 1, firstMantraDiscount: 1 } },
+  { id: "medan-puncak-berangin", name: "Puncak Berangin", family: "angin", kind: "medan", cost: 3, power: 4, tags: ["angin"], text: "Medan: roh Angin kedua pihak +1 Serang.", flavor: "Di puncak berangin, yang terbang yang berkuasa.", field: { anginAtkAll: 1 } },
+
+  // ---- Roh Tanah (12) — keluarga baru v4: Akar & benteng ----
+  // Akar: roh Tanah membalas penyerangnya (damage Akar) setiap kali diserang
+  // roh lawan. Benteng: Perisai dan Nyawa membesar bersama roh Tanah lain.
+  { id: "kura-tanah", name: "Kura Tanah", family: "tanah", kind: "roh", cost: 2, atk: 1, hp: 5, power: 3, tags: ["tanah"], text: "Akar 1: penyerangmu menerima 1 damage. Nyawa 5.", flavor: "Kura tanah tidak lari — tanah yang berlari untuknya.", thorns: 1 },
+  { id: "banteng-tanah", name: "Banteng Tanah", family: "tanah", kind: "roh", cost: 4, atk: 4, hp: 6, power: 4, tags: ["tanah"], text: "Akar 1: penyerangmu menerima 1 damage.", flavor: "Tanduknya berakar lebih dalam dari pohon.", thorns: 1 },
+  { id: "pohon-senja", name: "Pohon Senja", family: "tanah", kind: "roh", cost: 3, atk: 2, hp: 6, power: 4, tags: ["tanah"], text: "Akar 1. Saat dimainkan: Perisai +2 untuk tiap roh Tanah di mejamu.", flavor: "Akarnya memeluk seluruh meja duel.", thorns: 1, onPlay: { shieldPerTanah: 2 } },
+  { id: "ular-akar", name: "Ular Akar", family: "tanah", kind: "roh", cost: 3, atk: 3, hp: 4, power: 3, tags: ["tanah"], text: "Akar 1. Saat dimainkan: semua roh Tanahmu +1 Nyawa.", flavor: "Ular ini adalah akar yang belajar bergerak.", thorns: 1, onPlay: { buffTanahHp: 1 } },
+  { id: "penjaga-akar", name: "Penjaga Akar", family: "tanah", kind: "roh", cost: 4, atk: 3, hp: 7, power: 4, tags: ["tanah"], text: "Akar 1. Saat dimainkan: sembuhkan dirimu 2.", flavor: "Ia menjaga akar senja agar tidak dicabut malam.", thorns: 1, onPlay: { healSelf: 2 } },
+  { id: "gajah-tanah", name: "Gajah Tanah", family: "tanah", kind: "roh", cost: 6, atk: 6, hp: 8, power: 5, tags: ["tanah", "agung"], text: "Roh Agung Tanah. Akar 2: penyerangmu menerima 2 damage.", flavor: "Langkah gajah tanah terdengar di perut bumi.", thorns: 2 },
+  { id: "mantra-gempa", name: "Mantra Gempa", family: "tanah", kind: "mantra", cost: 3, power: 4, tags: ["tanah"], text: "2 damage ke semua roh lawan. Roh Tanahmu +1 Nyawa.", flavor: "Bumi senja bergeser, meja lawan ikut bergeser.", spell: { damageAllFoeRoh: 2, buffOwnTanahHp: 1 } },
+  { id: "mantra-akar", name: "Mantra Akar", family: "tanah", kind: "mantra", cost: 2, power: 3, tags: ["tanah"], text: "Roh Tanahmu +2 Nyawa. Perisai +2 untukmu.", flavor: "Akar yang dalam tidak takut badai.", spell: { buffOwnTanahHp: 2, shieldSelf: 2 } },
+  { id: "mantra-tanah-subur", name: "Mantra Tanah Subur", family: "tanah", kind: "mantra", cost: 2, power: 3, tags: ["tanah"], text: "Sembuhkan dirimu 3. Roh Tanahmu +1 Nyawa. Tarik 1 kartu.", flavor: "Tanah subur menumbuhkan nyawa dan kartu sekaligus.", spell: { healSelf: 3, buffOwnTanahHp: 1, draw: 1 } },
+  { id: "akar-agung", name: "Akar Agung", family: "tanah", kind: "pusaka", cost: 3, power: 5, tags: ["tanah"], text: "Pasif: roh Tanah +1 Nyawa, Akar +1 damage.", flavor: "Akar agung menembus sampai ke jantung senja.", passive: { tanahHp: 1, thornsBonus: 1 } },
+  { id: "batu-senja", name: "Batu Senja", family: "tanah", kind: "pusaka", cost: 3, power: 5, tags: ["tanah"], text: "Pasif: roh Tanah +1 Serang dan +1 Nyawa.", flavor: "Batu ini hangat oleh matahari yang tenggelam.", passive: { tanahAtk: 1, tanahHp: 1 } },
+  { id: "medan-hutan-senja", name: "Hutan Senja", family: "tanah", kind: "medan", cost: 3, power: 5, tags: ["tanah"], text: "Medan: roh Tanah kedua pihak +2 Nyawa, Akar +1.", flavor: "Di hutan senja, setiap akar ikut berperang.", field: { tanahHpAll: 2, thornsAll: 1 } },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 
-// Dek pemain: 30 kartu tetap (salinan terpilih dari katalog 96, termasuk Arsip).
+// Dek pemain: 30 kartu tetap (salinan terpilih dari katalog 120, termasuk
+// Arsip, Angin, dan Tanah).
 export const PLAYER_DECK_IDS = [
   "bara-kecil", "bara-kecil", "kuda-api", "tari-bara", "burung-lahar", "naga-senja",
-  "tetes-embun", "penyu-senja", "lumba-senja", "dewi-danau", "buaya-muara",
-  "kunang-bulan", "kelelawar-senja", "serigala-purnama", "ratu-purnama",
+  "penyu-senja", "lumba-senja", "dewi-danau",
+  "kelelawar-senja", "serigala-purnama", "ratu-purnama",
   "pustakawan-senja", "rak-berbisik", "arsiparis-agung",
+  "layang-senja", "elang-senja", "kura-tanah", "pohon-senja", "banteng-tanah",
   "mantra-bara", "mantra-rantai", "gema-mantra", "mantra-badai", "mantra-sembuh", "mantra-tarik",
-  "mantra-gerhana", "mantra-fajar", "mantra-senja-akhir", "keris-senja", "indeks-purnama",
-  "medan-gerhana",
+  "mantra-gerhana", "mantra-fajar", "mantra-senja-akhir", "medan-gerhana",
 ];
 
-// Kolam draft Pusaka antar-duel campaign: pilih 1 dari 3 (26 pusaka bernama:
-// 12 Pusaka + 12 Pusaka Langka + 2 Pusaka Arsip).
+// Kolam draft Pusaka antar-duel campaign: pilih 1 dari 3 (30 pusaka bernama:
+// 12 Pusaka + 12 Pusaka Langka + 2 Pusaka Arsip + 2 Pusaka Angin + 2 Pusaka Tanah).
 export const DRAFT_POOL_IDS = CARDS.filter((c) => c.kind === "pusaka").map((c) => c.id);
 
 // Tiga pilihan draft deterministik untuk kemenangan atas Penjaga ke-i:
@@ -163,10 +202,10 @@ export const GUARDIANS = [
   { id: "penjaga-danau", name: "Penjaga Danau", title: "Penjaga II — Danau Tenang", hp: 28, style: "Bertahan dan menyembuhkan.", deck: ["penyu-senja", "dewi-danau", "mantra-sembuh", "tetes-embun", "buaya-muara", "mantra-perisai"], intents: ["perisai", "panggil", "sembuh", "serang"], verdictWin: "Danau kembali tenang. Penjaga Danau tersenyum: “Air yang sabar akhirnya menang.”", verdictLoss: "Riak danau menelan langkahmu. “Jangan lawan arus sebelum kau membacanya.”" },
   { id: "penjaga-pasar", name: "Penjaga Pasar Malam", title: "Penjaga III — Pasar Malam", hp: 30, style: "Rantai mantra, kartu murah, menyimpan tenaga.", deck: ["mantra-bara", "mantra-rantai", "mantra-tarik", "tari-bara", "bara-kecil", "lentera-roh"], intents: ["mantra", "simpan", "mantra-rantai", "serang"], verdictWin: "Pasar malam bubar. Penjaga Pasar tertawa: “Kau menawar lebih keras dari mantraku.”", verdictLoss: "Lentera pasar padam satu-satu. “Di pasar ini, yang kehabisan kartu pulang duluan.”" },
   { id: "penjaga-bulan", name: "Penjaga Bulan", title: "Penjaga IV — Menara Bulan", hp: 32, style: "Kutuk dan cermin: menyerang balik.", deck: ["serigala-purnama", "ratu-purnama", "cermin-bulan", "mantra-cermin", "kelelawar-senja", "medan-purnama"], intents: ["kutuk", "panggil", "mantra", "gerhana"], verdictWin: "Bulan kembali utuh. Penjaga Bulan berbisik: “Cerminmu lebih jujur dari cerminku.”", verdictLoss: "Bulan tertutup awan. “Kau melawan bayangmu sendiri — dan kalah.”" },
-  { id: "penjaga-gunung", name: "Penjaga Gunung", title: "Penjaga V — Puncak Gunung", hp: 34, style: "Roh agung besar, serangan berat.", deck: ["raksasa-abu", "raja-ombak", "naga-senja", "penyu-senja", "mantra-gerhana", "medan-gunung"], intents: ["panggil-besar", "serang-besar", "perisai", "serang-besar"], verdictWin: "Puncak takluk. Penjaga Gunung mengangguk: “Yang agung pun harus tunduk pada yang tepat.”", verdictLoss: "Angin puncak mendorongmu turun. “Bawa roh yang lebih besar — atau mantra yang lebih tepat.”" },
+  { id: "penjaga-gunung", name: "Penjaga Gunung", title: "Penjaga V — Puncak Gunung", hp: 34, style: "Roh agung besar berakar, serangan berat.", deck: ["raksasa-abu", "raja-ombak", "naga-senja", "gajah-tanah", "mantra-gerhana", "medan-gunung"], intents: ["panggil-besar", "serang-besar", "perisai", "serang-besar"], verdictWin: "Puncak takluk. Penjaga Gunung mengangguk: “Yang agung pun harus tunduk pada yang tepat.”", verdictLoss: "Angin puncak mendorongmu turun. “Bawa roh yang lebih besar — atau mantra yang lebih tepat.”" },
   { id: "penjaga-kawah", name: "Penjaga Kawah", title: "Penjaga VI — Kawah Membara", hp: 36, style: "Api tanpa henti, damage langsung.", deck: ["surya-tenggelam", "kawah-muda", "macan-bara", "mantra-senja-akhir", "burung-lahar", "medan-kawah"], intents: ["mantra-rantai", "serang", "panggil", "serang-besar"], verdictWin: "Kawah mendingin. Penjaga Kawah mengakui: “Apimu lebih sabar dari apiku.”", verdictLoss: "Lahar menutup jalan pulang. “Di kawah, bertahan saja tidak cukup.”" },
   { id: "penjaga-samudra", name: "Penjaga Samudra", title: "Penjaga VII — Muara Samudra", hp: 38, style: "Nyawa tebal, sembuh, perisai berlapis.", deck: ["samudra-senja", "raja-ombak", "karang-hidup", "mantra-sembuh", "putri-ombak", "medan-samudra"], intents: ["perisai", "sembuh", "panggil-besar", "serang"], verdictWin: "Samudra surut. Penjaga Samudra berkata: “Ombak terakhir akhirnya milikmu.”", verdictLoss: "Kau tenggelam di muara. “Sisa Senja habis sebelum ombakku habis — serang lebih cepat.”" },
-  { id: "penjaga-gerhana", name: "Penjaga Gerhana", title: "Penjaga VIII — Langit Gerhana", hp: 42, style: "Gerhana dan kutuk: memburu roh terkuatmu.", deck: ["gerhana-kecil", "dukun-gerhana", "ratu-purnama", "mantra-gerhana", "mantra-purnama", "medan-gerhana"], intents: ["gerhana", "kutuk", "mantra-rantai", "panggil-besar"], verdictWin: "Gerhana berlalu. Penjaga Gerhana menunduk: “Kau menyembunyikan rajumu dengan sempurna.”", verdictLoss: "Matahari ditelan. “Roh terkuatmu adalah target pertamaku — selalu.”" },
+  { id: "penjaga-gerhana", name: "Penjaga Gerhana", title: "Penjaga VIII — Langit Gerhana", hp: 42, style: "Gerhana, kutuk, dan elang terbang: memburu roh terkuatmu.", deck: ["gerhana-kecil", "elang-senja", "ratu-purnama", "mantra-gerhana", "mantra-purnama", "medan-gerhana"], intents: ["gerhana", "kutuk", "mantra-rantai", "panggil-besar"], verdictWin: "Gerhana berlalu. Penjaga Gerhana menunduk: “Kau menyembunyikan rajumu dengan sempurna.”", verdictLoss: "Matahari ditelan. “Roh terkuatmu adalah target pertamaku — selalu.”" },
   { id: "raja-senja", name: "Raja Senja", title: "Penjaga IX — Raja Senja", hp: 46, style: "Semua gaya: rantai, agung, gerhana, kutuk, simpan tenaga.", deck: ["naga-senja", "raja-ombak", "ratu-purnama", "mantra-rantai", "mantra-gerhana", "mahkota-gerhana", "mantra-badai", "surya-tenggelam"], intents: ["mantra", "panggil-besar", "simpan", "gerhana", "kutuk", "mantra-rantai"], verdictWin: "Tahta senja berganti. Raja Senja menyerahkan mahkotanya: “Senja ini, dan semua senja berikutnya, milikmu. Mode Endless Senja terbuka.”", verdictLoss: "Raja Senja tetap bertahta. “Sembilan penjaga, sembilan pelajaran. Ulangi dari gerbang — dengan pusaka yang lebih baik.”" },
 ];
 
@@ -181,7 +220,7 @@ export function phaseForTurn(turn) {
   return PHASES[(turn - 1) % PHASES.length];
 }
 
-// Enam belas sinergi bernama dengan rating kekuatan (1-5) untuk Kitab Senja.
+// Dua puluh sinergi bernama dengan rating kekuatan (1-5) untuk Kitab Senja.
 export const SYNERGIES = [
   { name: "Rantai Api Emas", pair: "Mantra Rantai + mantra lain", rule: "Mantra ke-2+ satu giliran: +2 damage (fase Senja Emas +1 lagi).", rating: 5 },
   { name: "Tarian Bara", pair: "Penari Bara + Mantra apa pun", rule: "Penari Bara +2 Serang bila ada Mantra dimainkan giliran ini.", rating: 4 },
@@ -199,4 +238,8 @@ export const SYNERGIES = [
   { name: "Arsip Hidup", pair: "Pustakawan Senja + buangan mantra", rule: "Mantra terakhir di buangan kembali ke tangan — rantai tidak pernah benar-benar habis.", rating: 4 },
   { name: "Rak Rantai", pair: "Rak Berbisik + Mantra apa pun", rule: "Rak Berbisik +2 Serang bila ada Mantra dimainkan giliran ini.", rating: 3 },
   { name: "Indeks Berantai", pair: "Indeks Purnama + Gema Mantra", rule: "Roh Arsip +1 Serang dan gema +1 damage — arsip yang menyerang balik.", rating: 4 },
+  { name: "Sayap Badai", pair: "Roh Angin Terbang + Mantra Hembusan", rule: "Hembusan melemahkan roh lawan terkuat, lalu roh Terbangmu menghantamnya tanpa serangan balik.", rating: 4 },
+  { name: "Akar Benteng", pair: "Pohon Senja + Akar Agung", rule: "Perisai membesar tiap roh Tanah turun, dan Akar membalas penyerang lebih keras.", rating: 4 },
+  { name: "Badai di Atas Akar", pair: "Elang Senja + Gajah Tanah", rule: "Angin menyerang dari langit tanpa dibalas; Tanah menahan di darat dan membalas penyerangnya.", rating: 5 },
+  { name: "Hembusan Arsip", pair: "Mantra Angin Pulang + Pustakawan Senja", rule: "Roh terlemahmu pulang ke tangan, lalu turun lagi dan menghidupkan mantra buangan sekali lagi.", rating: 4 },
 ];

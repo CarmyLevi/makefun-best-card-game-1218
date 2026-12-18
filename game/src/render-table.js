@@ -1,8 +1,8 @@
-// Senja Duel v3 — gambar meja: kartu berbentuk per keluarga, tangan kedua
-// pihak, niat Penjaga, nyawa + skor besar, countdown Sisa Senja, chip mode
-// (Campaign/Endless/Daily/Ascension), draft Pusaka, Kitab Senja 96 kartu,
-// akhir duel dengan rincian skor dan replay log. Semua teks kartu dibuat
-// besar dan kontras agar terbaca saat diperkecil di contact sheet.
+// Senja Duel v4 — gambar meja: kartu berbentuk per keluarga (10 keluarga),
+// tangan kedua pihak, niat Penjaga, nyawa + skor besar, countdown Sisa
+// Senja, chip mode (Campaign/Endless/Daily/Ascension), draft Pusaka, Kitab
+// Senja 120 kartu, akhir duel dengan rincian skor dan replay log. Semua teks
+// kartu dibuat besar dan kontras agar terbaca saat diperkecil di contact sheet.
 
 import { CARDS, FAMILIES, GUARDIANS, SYNERGIES, PLAYER_DECK_IDS, CARD_BY_ID } from "./cards-senja.js";
 import { cardOf, effectiveAtk, currentHp, effectiveCost, canPlay, intentInfo, verdictFor, sisaSenja, sisaSenjaFraction, MAX_TURNS, BOARD_SLOTS } from "./duel-engine.js";
@@ -79,13 +79,13 @@ export function renderDuel(root, state, ui, handlers) {
   root.innerHTML = `
   <section class="table" aria-label="Meja duel Senja Duel">
     <header class="table-top">
-      <div class="brand"><span class="brand-mark">◐</span> SENJA DUEL <span class="brand-sub">96 kartu · 9 Penjaga</span></div>
+      <div class="brand"><span class="brand-mark">◐</span> SENJA DUEL <span class="brand-sub">120 kartu · 9 Penjaga</span></div>
       <div class="mode-chip" title="Mode duel yang sedang berjalan">${esc(modeLabel(state))}</div>
       <div class="phase-banner" title="Fase senja berganti tiap giliran">
         <strong>Giliran ${state.turn}</strong> · ${esc(state.phase.name)} <span class="phase-note">${esc(state.phase.note)}</span>
       </div>
       <div class="top-actions">
-        <button class="btn ghost" data-action="codex">📖 Kitab Senja (96 kartu)</button>
+        <button class="btn ghost" data-action="codex">📖 Kitab Senja (120 kartu)</button>
         <button class="btn ghost" data-action="title">Judul</button>
       </div>
     </header>
@@ -163,9 +163,9 @@ export function renderTitle(root, ui, handlers) {
   <section class="title-screen" aria-label="Layar judul Senja Duel">
     <div class="title-sun" aria-hidden="true"></div>
     <h1 class="game-title">SENJA DUEL</h1>
-    <p class="game-subtitle">Duel kartu roh senja nusantara — <strong>96 kartu bernama</strong> (8 keluarga × 12, termasuk Roh Arsip), rantai mantra + gema,<br>countdown <strong>Sisa Senja</strong>, draft Pusaka, mode <strong>Endless · Daily · Ascension</strong>, dan 9 Penjaga yang niatnya selalu terbaca.</p>
+    <p class="game-subtitle">Duel kartu roh senja nusantara — <strong>120 kartu bernama</strong> (10 keluarga × 12, termasuk Roh Arsip, Roh Angin, Roh Tanah), rantai mantra + gema,<br>countdown <strong>Sisa Senja</strong>, draft Pusaka, mode <strong>Endless · Daily · Ascension</strong>, dan 9 Penjaga yang niatnya selalu terbaca.</p>
     <div class="title-cards" aria-hidden="true">
-      ${["naga-senja", "arsiparis-agung", "mantra-senja-akhir", "keris-purnama"].map((id) => cardFaceHTML(CARDS.find((c) => c.id === id), { small: true })).join("")}
+      ${["naga-senja", "arsiparis-agung", "naga-angin", "gajah-tanah"].map((id) => cardFaceHTML(CARDS.find((c) => c.id === id), { small: true })).join("")}
     </div>
     <div class="modes-panel" aria-label="Pilih mode permainan">
       <div class="mode-card"><strong>◐ Campaign</strong><span>9 Penjaga bertingkat. Menang = draft 1 dari 3 Pusaka.</span></div>
@@ -176,7 +176,7 @@ export function renderTitle(root, ui, handlers) {
       </div>
     </div>
     <div class="campaign" aria-label="Pilih Penjaga (campaign bertingkat)">
-      <h2>Campaign — 9 Penjaga Senja · Menang = Draft 1 dari 3 Pusaka (26 di kolam)</h2>
+      <h2>Campaign — 9 Penjaga Senja · Menang = Draft 1 dari 3 Pusaka (30 di kolam)</h2>
       <div class="guardian-grid nine">
         ${GUARDIANS.map((g, i) => `
         <button class="guardian-card ${ui.guardianIndex === i ? "chosen" : ""}" data-guardian="${i}">
@@ -188,7 +188,7 @@ export function renderTitle(root, ui, handlers) {
       <button class="btn primary big" data-action="start">▶ Mulai Duel</button>
       <button class="btn big" data-action="daily">☀ Main Daily</button>
       <button class="btn big" data-action="quick">⚡ Duel Cepat (acak)</button>
-      <button class="btn big" data-action="codex">📖 Kitab Senja — 96 Kartu</button>
+      <button class="btn big" data-action="codex">📖 Kitab Senja — 120 Kartu</button>
     </div>
     <div class="title-rules">
       <span><strong>Menang:</strong> Penjaga 0 · <strong>Kalah:</strong> nyawamu 0 · <strong>Draft:</strong> 1 dari 3 Pusaka.</span>
@@ -219,7 +219,7 @@ export function renderDraft(root, { guardian, choices, ownedIds }, handlers) {
         return `<button class="draft-card" data-draft="${esc(id)}">${cardFaceHTML(c)}<span class="draft-pick">Pilih ${esc(c.name)} ▸</span><p class="slip-flavor">“${esc(c.flavor)}”</p></button>`;
       }).join("")}
     </div>
-    <p class="draft-note">26 pusaka bernama di kolam draft (12 Pusaka + 12 Pusaka Langka ★ + 2 Pusaka Arsip ❖). Bangun mesinmu: rantai mantra, gema arsip, roh agung, atau benteng sembuh.</p>
+    <p class="draft-note">30 pusaka bernama di kolam draft (12 Pusaka + 12 Pusaka Langka ★ + 2 Arsip ❖ + 2 Angin ༄ + 2 Tanah ⛰). Bangun mesinmu: rantai mantra, gema arsip, sayap angin, akar tanah, roh agung, atau benteng sembuh.</p>
   </section>`;
   root.querySelectorAll("[data-draft]").forEach((el) => el.addEventListener("click", () => handlers.pick(el.dataset.draft)));
 }
@@ -237,7 +237,7 @@ function deckViewerHTML() {
   }).join("");
   return `
   <section class="deck-viewer" aria-label="Deck viewer: dek pemain 30 kartu">
-    <h2>Deck Viewer — Dek Pemain 30 Kartu (dari katalog 96, 8 keluarga)</h2>
+    <h2>Deck Viewer — Dek Pemain 30 Kartu (dari katalog 120, 10 keluarga)</h2>
     <div class="deck-chips">${rows}</div>
   </section>`;
 }
@@ -251,11 +251,11 @@ export function renderCodex(root, handlers) {
   <section class="codex" aria-label="Kitab Senja — codex semua kartu">
     <header class="codex-head">
       <h1>📖 KITAB SENJA</h1>
-      <p><strong>96 kartu bernama · 8 keluarga × 12 · 16 sinergi bernama · dek pemain 30 kartu · 26 pusaka draft.</strong> Slip di bawah sama persis dengan kartu di meja — tiap keluarga dibedakan warna DAN bentuk.</p>
+      <p><strong>120 kartu bernama · 10 keluarga × 12 · 20 sinergi bernama · dek pemain 30 kartu · 30 pusaka draft.</strong> Slip di bawah sama persis dengan kartu di meja — tiap keluarga dibedakan warna DAN bentuk.</p>
       <button class="btn primary" data-action="back">◂ Kembali</button>
     </header>
     <section class="synergy-panel top">
-      <h2>16 Sinergi Bernama — Rating Kekuatan</h2>
+      <h2>20 Sinergi Bernama — Rating Kekuatan</h2>
       <div class="synergy-grid">
         ${SYNERGIES.map((s) => `<article class="synergy-slip"><strong>${esc(s.name)}</strong> ${ratingBar(s.rating)}<br><em>${esc(s.pair)}:</em> ${esc(s.rule)}</article>`).join("")}
       </div>
@@ -276,7 +276,7 @@ export function endPanelHTML(state, kind) {
   const view = verdictFor(endState);
   const breakdown = scoreBreakdown(endState);
   const summary = runSummary(endState);
-  const replay = replayLines(state, 6);
+  const replay = replayLines(endState, 6);
   return `
   <article class="end-panel ${kind}" aria-label="${kind === "win" ? "Layar menang" : "Layar kalah"}">
     <div class="end-glyph">${kind === "win" ? "☀" : "☾"}</div>
@@ -291,7 +291,7 @@ export function endPanelHTML(state, kind) {
       ${breakdown.rows.map((r) => `<span class="score-row"><span>${esc(r.label)}</span><strong>+${r.value}</strong></span>`).join("")}
     </div>
     <div class="replay-log" aria-label="Replay log duel">
-      <strong>Replay Log — ${state.log.length} baris tercatat</strong>
+      <strong>Replay Log — ${endState.log.length} baris tercatat</strong>
       ${replay.map((l) => `<span class="replay-row"><span class="replay-n">#${l.n}</span> ${esc(l.text)}</span>`).join("")}
     </div>
     <p class="end-hp">Nyawamu ♥ ${Math.max(0, state.player.hp)} · ${esc(state.guardian.name)} ♥ ${Math.max(0, state.foe.hp)}</p>
@@ -320,7 +320,16 @@ export function renderEnd(root, state, handlers) {
 
 // Layar "Akhir Duel" gabungan: bukti layar menang DAN kalah dalam satu pandangan.
 export function renderVerdictShowcase(root, state, handlers) {
-  const lossState = { ...state, player: { ...state.player, hp: 0 }, foe: { ...state.foe, hp: 4 } };
+  // Panel kalah punya log-nya sendiri: baris bersama dipertahankan sampai
+  // Rantai x4 menyala, lalu duel berakhir kalah (Raja tersisa 4 nyawa,
+  // skor 795 = rincian panel kalah) — bukan log kemenangan yang sama.
+  const lossLog = [
+    ...state.log.slice(0, -2),
+    "Niat Gerhana Raja Senja: roh terkuatmu hancur, mejamu kosong.",
+    "Raja Senja menyerang: nyawamu habis. Raja Senja tersisa 4 nyawa.",
+    "KALAH — Malam Menang. Skor 795.",
+  ];
+  const lossState = { ...state, player: { ...state.player, hp: 0 }, foe: { ...state.foe, hp: 4 }, log: lossLog };
   root.innerHTML = `
   <section class="verdict-showcase" aria-label="Kedua layar akhir duel: menang dan kalah">
     <header class="codex-head">
