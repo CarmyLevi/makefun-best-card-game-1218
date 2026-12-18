@@ -64,6 +64,8 @@ button { font-family: inherit; cursor: pointer; }
 .shape-langka { background: #ffe3f4; clip-path: polygon(50% 0%, 59% 30%, 88% 12%, 70% 41%, 100% 50%, 70% 59%, 88% 88%, 59% 70%, 50% 100%, 41% 70%, 12% 88%, 30% 59%, 0% 50%, 30% 41%, 12% 12%, 41% 30%); }
 .shape-medan { background: repeating-linear-gradient(180deg, #eaffea 0 6px, #7ee08a 6px 12px); border-radius: 4px; }
 .shape-arsip { background: linear-gradient(90deg, #fff8dc 0 46%, #c9a227 46% 54%, #fff3b0 54% 100%); border: 2.5px solid #8a6d1f; border-radius: 3px 7px 7px 3px; }
+.shape-angin { background: repeating-linear-gradient(180deg, #eaf9ff 0 5px, #7fd4f7 5px 9px, #eaf9ff 9px 14px, #4fb3dd 14px 18px); border-radius: 50% 50% 50% 50% / 58% 42% 58% 42%; transform: rotate(-14deg); }
+.shape-tanah { background: linear-gradient(180deg, #e8b06a 0 42%, #a06a2c 42% 68%, #6e4517 68% 100%); clip-path: polygon(0% 100%, 14% 52%, 34% 66%, 52% 18%, 72% 48%, 86% 60%, 100% 100%); }
 .card-name { font-size: 15px; font-weight: 900; line-height: 1.1; margin-top: 1px; }
 .card-text { font-size: 12px; line-height: 1.18; margin-top: 2px; flex: 1; }
 .card-stats { display: flex; gap: 6px; margin-top: 3px; }
@@ -405,3 +407,10 @@ button { font-family: inherit; cursor: pointer; }
 .verdict-showcase .codex-head h1 { font-size: 32px; }
 .verdict-showcase .codex-head p { font-size: 14px; margin-bottom: 6px; }
 .verdict-showcase { padding-top: 10px; }
+
+/* ---------- v4: kitab 20 sinergi tetap muat di pandangan pertama ---------- */
+.synergy-grid { gap: 4px 10px; }
+.synergy-slip { padding: 3px 8px; font-size: 11.5px; line-height: 1.25; }
+.synergy-panel h2 { font-size: 19px; margin-bottom: 5px; }
+.deck-chip { font-size: 11.5px; }
+.codex-head p { margin-bottom: 6px; }
